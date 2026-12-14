@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_widget">
+    <par_dashboard_widget action="DELETE">
+        <canvas display_value="">308d3aa18d0913107f44e70b43b06153</canvas>
+        <component display_value="Single score">d24d53f60350de7a652caf3188a46ed2</component>
+        <component_props>{"scoreSize":"auto","scoreAlignment":"start","headingPosition":"top","sparklineStyle":"area","scoreIcon":"","iconStyle":"background","showScoreDate":false,"useRelativeScoreTime":false,"showScoreUpdateTime":false,"showZero":true,"wrapElements":false,"newReporting":false,"enableAddZerosAtApi":true,"additionalGroupByConfig":[],"showHeader":true,"showTotalAggregate":false,"showSubAggregate":false,"showFirstGroupAggregate":false,"showSecondGroupAggregate":false,"hideMatrixAggregate":false,"lineClamp":1,"headerTitleAlignment":"start","wrapTitle":false,"showLoadingIndicator":false,"showHeaderSeparator":false,"contextMenuActions":[],"headingLevel":2,"showBorder":true,"bareBorder":false,"telemetry":null,"showDataPassthrough":false,"showAdditionalGroupBySelector":false,"allowAdditionalGroupByPerMetric":false,"sortByOrder":"desc","showChange":false,"showChangePercentage":false,"showTarget":false,"showForecast":false,"showForecastRange":false,"showTrend":false,"showConfidenceBand":false,"showGapPercentage":false,"showSparkline":false,"showMetricLabel":false,"showThreshold":false,"showComment":false,"followFilters":true,"showFilterIcon":true,"enableRealTimeUpdate":false,"enableDrilldown":true,"enableClickAndStay":false,"showDataTable":false,"enableCustomEmptyState":false,"emptyStateIllustration":"no-data","emptyStateHeading":"No data available.","emptyStateHeadingLevel":3,"emptyStateContent":"There are no scores available for the selected criteria. Contact your admin for more info.","emptyStateAlignment":"vertical-centered","hideDevSettings":false,"configPropModifiers":{},"showMaximumRange":false,"allowChangeDateRange":false,"showDateRangeByDefault":false,"applyDateRange":false,"numberOfPeriods":3,"showAbsolutePeriod":false,"autoAggregatePeriods":false,"scoreType":null,"showChangeFrom":false,"useCurrentDateForEnd":false,"period":"M","useDataCache":false,"cacheExpirationTime":0,"showCacheTime":true,"dateFormat":"default","showRefresh":true,"showExportOptions":true,"showFilterAsSeparateSeries":false,"userInfo":"@context.session.user","colors":{},"filterConfigurations":[],"componentId":"6ssbu006","filterPerMetric":[],"sortBy":"value","configVersion":"23.0.0-ci-SNAPSHOT","colorConfig":{"type":"default"},"dataSources":[{"isDatabaseView":false,"allowRealTime":true,"label":"Network Outage","sourceType":"table","tableOrViewName":"x_snc_telecom_op_0_network_outage","filterQuery":"status=restoring","preferredVisualizations":["d24d53f60350de7a652caf3188a46ed2"],"id":"dGFibGV4X3NuY190ZWxlY29tX29wXzBfbmV0d29ya19vdXRhZ2UxNzk2ODAzMjcwNjg2","dataCategories":["trend","group","simple"]}],"metrics":[{"dataSource":"dGFibGV4X3NuY190ZWxlY29tX29wXzBfbmV0d29ya19vdXRhZ2UxNzk2ODAzMjcwNjg2","id":"ZEdGaWJHVjRYM051WTE5MFpXeGxZMjl0WDI5d1h6QmZibVYwZDI5eWExOXZkWFJoWjJVeE56azJPREF6TWpjd05qZzIxNzk2ODAzMjc3MTAz","aggregateFunction":"COUNT","numberFormat":{"customFormat":false},"axisId":"primary"}]}</component_props>
+        <h>12</h>
+        <name>NOC – Restoring Outages</name>
+        <required_translations>[{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.78ddf2e18d0913107f44e70b43b0611c","message":"Network Outage"},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.78ddf2e18d0913107f44e70b43b0611c","message":"No data available."},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.78ddf2e18d0913107f44e70b43b0611c","message":"There are no scores available for the selected criteria. Contact your admin for more info."}]</required_translations>
+        <stored_component display_value="NOC – Restoring Outages">475c76ad8dc513107f44e70b43b0616b</stored_component>
+        <sys_class_name>par_dashboard_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 08:06:29</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>78ddf2e18d0913107f44e70b43b0611c</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>NOC – Restoring Outages</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>par_dashboard_widget_78ddf2e18d0913107f44e70b43b0611c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 06:44:02</sys_updated_on>
+        <visualization/>
+        <w>12</w>
+        <widget_props/>
+        <x>0</x>
+        <y>0</y>
+    </par_dashboard_widget>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</application>
+        <file_path/>
+        <instance_id>b105706197b0175007d2fd81c153afc7</instance_id>
+        <instance_name>sya-nov-3729-0036</instance_name>
+        <name>par_dashboard_widget_78ddf2e18d0913107f44e70b43b0611c</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_widget"><par_dashboard_widget action="INSERT_OR_UPDATE"><canvas display_value="">308d3aa18d0913107f44e70b43b06153</canvas><component display_value="Single score">d24d53f60350de7a652caf3188a46ed2</component><component_props>{"scoreSize":"auto","scoreAlignment":"start","headingPosition":"top","sparklineStyle":"area","scoreIcon":"","iconStyle":"background","showScoreDate":false,"useRelativeScoreTime":false,"showScoreUpdateTime":false,"showZero":true,"wrapElements":false,"newReporting":false,"enableAddZerosAtApi":true,"additionalGroupByConfig":[],"showHeader":true,"showTotalAggregate":false,"showSubAggregate":false,"showFirstGroupAggregate":false,"showSecondGroupAggregate":false,"hideMatrixAggregate":false,"lineClamp":1,"headerTitleAlignment":"start","wrapTitle":false,"showLoadingIndicator":false,"showHeaderSeparator":false,"contextMenuActions":[],"headingLevel":2,"showBorder":true,"bareBorder":false,"telemetry":null,"showDataPassthrough":false,"showAdditionalGroupBySelector":false,"allowAdditionalGroupByPerMetric":false,"sortByOrder":"desc","showChange":false,"showChangePercentage":false,"showTarget":false,"showForecast":false,"showForecastRange":false,"showTrend":false,"showConfidenceBand":false,"showGapPercentage":false,"showSparkline":false,"showMetricLabel":false,"showThreshold":false,"showComment":false,"followFilters":true,"showFilterIcon":true,"enableRealTimeUpdate":false,"enableDrilldown":true,"enableClickAndStay":false,"showDataTable":false,"enableCustomEmptyState":false,"emptyStateIllustration":"no-data","emptyStateHeading":"No data available.","emptyStateHeadingLevel":3,"emptyStateContent":"There are no scores available for the selected criteria. Contact your admin for more info.","emptyStateAlignment":"vertical-centered","hideDevSettings":false,"configPropModifiers":{},"showMaximumRange":false,"allowChangeDateRange":false,"showDateRangeByDefault":false,"applyDateRange":false,"numberOfPeriods":3,"showAbsolutePeriod":false,"autoAggregatePeriods":false,"scoreType":null,"showChangeFrom":false,"useCurrentDateForEnd":false,"period":"M","useDataCache":false,"cacheExpirationTime":0,"showCacheTime":true,"dateFormat":"default","showRefresh":true,"showExportOptions":true,"showFilterAsSeparateSeries":false,"userInfo":"@context.session.user","colors":{},"filterConfigurations":[],"componentId":"6ssbu006","filterPerMetric":[],"sortBy":"value","configVersion":"23.0.0-ci-SNAPSHOT","colorConfig":{"type":"default"},"dataSources":[{"isDatabaseView":false,"allowRealTime":true,"label":"Network Outage","sourceType":"table","tableOrViewName":"x_snc_telecom_op_0_network_outage","filterQuery":"status=restoring","preferredVisualizations":["d24d53f60350de7a652caf3188a46ed2"],"id":"dGFibGV4X3NuY190ZWxlY29tX29wXzBfbmV0d29ya19vdXRhZ2UxNzk2ODAzMjcwNjg2","dataCategories":["trend","group","simple"]}],"metrics":[{"dataSource":"dGFibGV4X3NuY190ZWxlY29tX29wXzBfbmV0d29ya19vdXRhZ2UxNzk2ODAzMjcwNjg2","id":"ZEdGaWJHVjRYM051WTE5MFpXeGxZMjl0WDI5d1h6QmZibVYwZDI5eWExOXZkWFJoWjJVeE56azJPREF6TWpjd05qZzIxNzk2ODAzMjc3MTAz","aggregateFunction":"COUNT","numberFormat":{"customFormat":false},"axisId":"primary"}]}</component_props><h>12</h><name>NOC – Restoring Outages</name><required_translations>[{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.78ddf2e18d0913107f44e70b43b0611c","message":"Network Outage"},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.78ddf2e18d0913107f44e70b43b0611c","message":"No data available."},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.78ddf2e18d0913107f44e70b43b0611c","message":"There are no scores available for the selected criteria. Contact your admin for more info."}]</required_translations><stored_component display_value="NOC – Restoring Outages">475c76ad8dc513107f44e70b43b0616b</stored_component><sys_class_name>par_dashboard_widget</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-09 08:06:29</sys_created_on><sys_domain>global</sys_domain><sys_domain_path>/</sys_domain_path><sys_id>78ddf2e18d0913107f44e70b43b0611c</sys_id><sys_mod_count>1</sys_mod_count><sys_name>NOC – Restoring Outages</sys_name><sys_overrides/><sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package><sys_policy/><sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope><sys_update_name>par_dashboard_widget_78ddf2e18d0913107f44e70b43b0611c</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-10 06:44:02</sys_updated_on><visualization/><w>12</w><widget_props/><x>0</x><y>0</y></par_dashboard_widget></record_update>]]></payload>
+        <payload_hash>52635004</payload_hash>
+        <record_name>NOC – Restoring Outages</record_name>
+        <reverted_from/>
+        <source>7702ef5f9cb813107f4487b3bd8e340e</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 06:44:03</sys_created_on>
+        <sys_id>c384ffb961c953107f445225b7ef4d79</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a25eb1d7420000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 06:44:03</sys_updated_on>
+        <type>PAR Dashboard Widget</type>
+        <update_guid>8784ffb922c953103870898546b60d78</update_guid>
+        <update_guid_history>8784ffb922c953103870898546b60d78:52635004,0ddd36e148091310d04db7aca5c75589:798404212</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="NOC – Restoring Outages">88d8c8c2618d53107f445225b7ef4d6e</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 08:12:36</sys_created_on>
+        <sys_db_object display_value="" name="par_dashboard_widget">par_dashboard_widget</sys_db_object>
+        <sys_id>2ba60ecfb7a6404689d5c01eb6ba6b41</sys_id>
+        <sys_metadata>78ddf2e18d0913107f44e70b43b0611c</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>NOC – Restoring Outages</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_scope_delete display_value="">0ad30132c5014f8483794fe3408854c4</sys_scope_delete>
+        <sys_update_name>par_dashboard_widget_78ddf2e18d0913107f44e70b43b0611c</sys_update_name>
+        <sys_update_version display_value="par_dashboard_widget_78ddf2e18d0913107f44e70b43b0611c">c384ffb961c953107f445225b7ef4d79</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 08:12:36</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

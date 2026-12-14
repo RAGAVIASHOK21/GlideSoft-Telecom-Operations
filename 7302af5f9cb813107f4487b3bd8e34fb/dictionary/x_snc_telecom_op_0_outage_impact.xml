@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="cb542b179cf813107f4487b3bd8e34e2" label="Outage Impact" max_length="40" name="x_snc_telecom_op_0_outage_impact" type="collection">
+        <element choice="1" label="Impact Status" mandatory="true" max_length="40" name="impact_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Restored" sequence="2" value="restored"/>
+                <element inactive_on_update="false" label="Under Investigation" sequence="1" value="under_investigation"/>
+                <element inactive_on_update="false" label="Affected" sequence="0" value="affected"/>
+            </choice>
+        </element>
+        <element label="Circuit" mandatory="true" max_length="32" name="circuit" reference="x_snc_telecom_op_0_network_circuit" type="reference"/>
+        <element label="Customer" mandatory="true" max_length="32" name="customer" reference="x_snc_telecom_op_0_enterprise_customer" type="reference"/>
+        <element label="Impact ID" mandatory="true" max_length="40" name="impact_id" type="string"/>
+        <element display="true" label="Outage" mandatory="true" max_length="32" name="outage" reference="x_snc_telecom_op_0_network_outage" type="reference"/>
+        <element label="Impact Detected At" mandatory="true" max_length="40" name="impact_detected_at" type="glide_date_time"/>
+        <index name="index" unique="true">
+            <element name="impact_id"/>
+        </index>
+        <index name="index2">
+            <element name="customer"/>
+        </index>
+        <index name="index3">
+            <element name="outage"/>
+        </index>
+        <index name="index4">
+            <element name="circuit"/>
+        </index>
+    </element>
+</database>

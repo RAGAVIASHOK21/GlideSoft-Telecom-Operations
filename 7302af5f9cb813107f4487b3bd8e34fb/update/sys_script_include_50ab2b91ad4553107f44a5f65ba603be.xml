@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_snc_telecom_op_0.TelcoImpactUtil</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>TelcoImpactUtil</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[
+var TelcoImpactUtil = Class.create();
+
+TelcoImpactUtil.prototype = {
+
+    initialize: function() {},
+
+    createForOutage: function(outageSysId) {
+
+        var OUTAGE = 'x_snc_telecom_op_0_network_outage';
+        var CIRCUIT = 'x_snc_telecom_op_0_network_circuit';
+        var CUSTOMER = 'x_snc_telecom_op_0_enterprise_customer';
+        var IMPACT = 'x_snc_telecom_op_0_outage_impact';
+
+        var VALUES = {
+            activeCircuit: 'active',
+            affected: 'affected'
+        };
+
+        // 1. Validate outage sys_id
+        if (!outageSysId) {
+            gs.error('Telecom Operations: Missing outage ID.');
+            return;
+        }
+
+        // 2. Retrieve outage
+        var outage = new GlideRecord(OUTAGE);
+
+        if (!outage.get(outageSysId)) {
+            gs.error('Telecom Operations: Outage not found: ' + outageSysId);
+            return;
+        }
+
+        var siteId = outage.getValue('site');
+
+        if (!siteId) {
+            gs.error('Telecom Operations: Outage has no site reference.');
+            return;
+        }
+
+        // 3. Find active circuits at the outage site
+        var circuits = new GlideRecord(CIRCUIT);
+        circuits.addQuery('site', siteId);
+        circuits.addQuery('operational_status', VALUES.activeCircuit);
+        circuits.query();
+
+        var createdCount = 0;
+        var existingCount = 0;
+        var skippedCount = 0;
+        var failedCount = 0;
+
+        // 4. Process each circuit
+        while (circuits.next()) {
+
+            var circuitSysId = circuits.getUniqueValue();
+            var customerSysId = circuits.getValue('customer');
+
+            // Skip circuits without customers
+            if (!customerSysId) {
+                skippedCount++;
+                gs.warn(
+                    'Telecom Operations: Circuit has no customer: ' +
+                    circuits.getValue('circuit_id')
+                );
+                continue;
+            }
+
+            // 5. Verify customer exists
+            var customer = new GlideRecord(CUSTOMER);
+
+            if (!customer.get(customerSysId)) {
+                skippedCount++;
+                gs.warn(
+                    'Telecom Operations: Customer not found for circuit: ' +
+                    circuits.getValue('circuit_id')
+                );
+                continue;
+            }
+
+            // 6. Check existing outage-circuit impact
+            var existingImpact = new GlideRecord(IMPACT);
+            existingImpact.addQuery('outage', outageSysId);
+            existingImpact.addQuery('circuit', circuitSysId);
+            existingImpact.setLimit(1);
+            existingImpact.query();
+
+            if (existingImpact.next()) {
+                existingCount++;
+                continue;
+            }
+
+            // 7. Create missing impact record
+            var impact = new GlideRecord(IMPACT);
+            impact.initialize();
+
+            impact.setValue(
+                'impact_id',
+                'IMP-' + gs.generateGUID().substring(0, 8).toUpperCase()
+            );
+
+            impact.setValue('outage', outageSysId);
+			impact.setValue('circuit', circuitSysId);
+			impact.setValue('customer', customerSysId);
+			impact.setValue('impact_status', VALUES.affected);
+
+			impact.setValue(
+				'impact_detected_at',
+				new GlideDateTime().getValue()
+			);
+
+            var impactSysId = impact.insert();
+
+            if (impactSysId) {
+                createdCount++;
+
+                gs.info(
+                    'Telecom Operations: Impact created for circuit ' +
+                    circuits.getValue('circuit_id') +
+                    ' and customer ' +
+                    customer.getValue('customer_id')
+                );
+
+            } else {
+                failedCount++;
+
+                gs.error(
+                    'Telecom Operations: Failed to create impact for circuit ' +
+                    circuits.getValue('circuit_id')
+                );
+            }
+        }
+
+        // 8. Log processing summary
+        gs.info(
+            'Telecom Operations: Impact processing completed for outage ' +
+            outage.getValue('outage_id') +
+            '. Created: ' + createdCount +
+            ', Existing: ' + existingCount +
+            ', Skipped: ' + skippedCount +
+            ', Failed: ' + failedCount
+        );
+
+        return {
+            created: createdCount,
+            existing: existingCount,
+            skipped: skippedCount,
+            failed: failedCount
+        };
+    },
+
+    type: 'TelcoImpactUtil'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 04:45:14</sys_created_on>
+        <sys_id>50ab2b91ad4553107f44a5f65ba603be</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>TelcoImpactUtil</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_script_include_50ab2b91ad4553107f44a5f65ba603be</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-14 05:45:17</sys_updated_on>
+    </sys_script_include>
+</record_update>

@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_snc_telecom_op_0.TelecomAlarmCorrelation</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>Detect qualifying alarms, identify an existing active outage or create one, create or reuse the linked Incident, and associate the alarms with that outage.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>TelecomAlarmCorrelation</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[
+var TelecomAlarmCorrelation = Class.create();
+
+TelecomAlarmCorrelation.prototype = {
+
+    initialize: function() {},
+
+    process: function(alarm) {
+
+        var ALARM = 'x_snc_telecom_op_0_network_alarm';
+        var OUTAGE = 'x_snc_telecom_op_0_network_outage';
+        var INCIDENT = 'incident';
+
+        var VALUES = {
+            critical: 'critical',
+            major: 'major',
+            correlated: 'correlated',
+            duplicate: 'duplicate',
+            ignored: 'ignored',
+            unplanned: 'unplanned',
+            outageCritical: 'critical',
+            investigating: 'investigating',
+            automated: 'automated',
+            activeOutageStatuses: 'new,investigating,dispatched,restoring'
+        };
+
+        // 1. Validate the triggering alarm.
+
+        if (!alarm || !alarm.isValidRecord()) {
+            gs.error('[TelecomCorrelation] Invalid alarm record.');
+            return;
+        }
+
+        var alarmId = alarm.getValue('alarm_id');
+        var siteId = alarm.getValue('site');
+        var receivedTime = alarm.getValue('received_time');
+        var severity = alarm.getValue('severity');
+
+        if (!alarmId || !siteId || !receivedTime) {
+            gs.error('[TelecomCorrelation] Missing alarm ID, site or received time.');
+            return;
+        }
+
+        if (severity != VALUES.critical && severity != VALUES.major) {
+            return;
+        }
+
+        // 2. Check for duplicate alarm IDs.
+
+        var duplicate = new GlideRecord(ALARM);
+        duplicate.addQuery('alarm_id', alarmId);
+        duplicate.addQuery('sys_id', '!=', alarm.getUniqueValue());
+        duplicate.setLimit(1);
+        duplicate.query();
+
+        if (duplicate.next()) {
+            alarm.setValue('processing_status', VALUES.duplicate);
+            alarm.update();
+
+            gs.warn('[TelecomCorrelation] Duplicate alarm ID: ' + alarmId);
+            return;
+        }
+
+        // 3. Define the event window:
+        // Current alarm time and the preceding 10 minutes.
+
+        var windowEnd = new GlideDateTime(receivedTime);
+        var windowStart = new GlideDateTime(receivedTime);
+        windowStart.addSeconds(-600);
+
+        // 4. Find qualifying alarms at the same site and in this window.
+
+        var alarms = new GlideRecord(ALARM);
+        alarms.addQuery('site', siteId);
+        alarms.addQuery('received_time', '>=', windowStart.getValue());
+        alarms.addQuery('received_time', '<=', windowEnd.getValue());
+        alarms.addQuery('severity', 'IN', VALUES.critical + ',' + VALUES.major);
+        alarms.addQuery('processing_status', '!=', VALUES.duplicate);
+        alarms.addQuery('processing_status', '!=', VALUES.ignored);
+        alarms.orderBy('received_time');
+        alarms.query();
+
+        var qualifying = [];
+        var candidateOutageId = '';
+        var conflict = false;
+
+        var earliestAlarmTime = '';
+        var earliestAlarmElement = '';
+
+        // 5. Identify an outage only through alarms in this event window.
+
+        while (alarms.next()) {
+
+            var linkedOutageId = alarms.getValue('related_outage');
+
+            if (linkedOutageId) {
+
+                var linkedOutage = new GlideRecord(OUTAGE);
+
+                if (!linkedOutage.get(linkedOutageId)) {
+                    continue;
+                }
+
+                // Only reuse an active outage at this same site.
+
+                if (linkedOutage.getValue('site') != siteId ||
+                    VALUES.activeOutageStatuses.split(',').indexOf(
+                        linkedOutage.getValue('status')
+                    ) < 0) {
+                    continue;
+                }
+
+                if (!candidateOutageId) {
+                    candidateOutageId = linkedOutageId;
+                } else if (candidateOutageId != linkedOutageId) {
+
+                    // Do not merge two already-correlated outage events.
+
+                    conflict = true;
+                    break;
+                }
+            }
+
+            qualifying.push({
+                sysId: alarms.getUniqueValue(),
+                alarmId: alarms.getValue('alarm_id'),
+                relatedOutage: linkedOutageId,
+                receivedTime: alarms.getValue('received_time'),
+                networkElement: alarms.getValue('network_element')
+            });
+
+            var currentTime = alarms.getValue('received_time');
+
+            if (!earliestAlarmTime ||
+                new GlideDateTime(currentTime).getNumericValue() <
+                new GlideDateTime(earliestAlarmTime).getNumericValue()) {
+
+                earliestAlarmTime = currentTime;
+                earliestAlarmElement = alarms.getValue('network_element');
+            }
+        }
+
+        if (conflict) {
+            gs.error(
+                '[TelecomCorrelation] Multiple active outages already ' +
+                'referenced by alarms in the same event window. ' +
+                'No automatic merge performed. Site: ' + siteId
+            );
+            return;
+        }
+
+        // 6. Count only alarms eligible for this event.
+        // An alarm linked to a different or inactive outage is not reassigned.
+
+        var eligibleCount = 0;
+
+        for (var i = 0; i < qualifying.length; i++) {
+
+            var existingOutage = qualifying[i].relatedOutage;
+
+            if (!existingOutage || existingOutage == candidateOutageId) {
+                eligibleCount++;
+            }
+        }
+
+        if (eligibleCount < 2) {
+            return;
+        }
+
+        // 7. Reuse the outage found through this event's alarms,
+        // or create a new outage if no such outage exists.
+
+        var outageSysId = candidateOutageId;
+        var outage;
+
+        if (!outageSysId) {
+
+            outage = new GlideRecord(OUTAGE);
+            outage.initialize();
+
+            outage.setValue(
+                'outage_id',
+                'OUT-' + gs.generateGUID().substring(0, 8).toUpperCase()
+            );
+
+            outage.setValue(
+                'short_description',
+                'Multiple network alarms detected'
+            );
+
+            outage.setValue('site', siteId);
+            outage.setValue('outage_type', VALUES.unplanned);
+            outage.setValue('priority', VALUES.outageCritical);
+            outage.setValue('status', VALUES.investigating);
+            outage.setValue('detection_source', VALUES.automated);
+            outage.setValue('start_time', earliestAlarmTime);
+
+            if (earliestAlarmElement) {
+                outage.setValue('primary_element', earliestAlarmElement);
+            }
+
+            outageSysId = outage.insert();
+
+            if (!outageSysId) {
+                gs.error('[TelecomCorrelation] Outage insertion failed.');
+                return;
+            }
+
+            gs.info(
+                '[TelecomCorrelation] New outage created: ' + outageSysId
+            );
+
+        } else {
+
+            gs.info(
+                '[TelecomCorrelation] Reusing event-linked outage: ' +
+                outageSysId
+            );
+        }
+
+        // 8. Retrieve the outage.
+
+        outage = new GlideRecord(OUTAGE);
+
+        if (!outage.get(outageSysId)) {
+            gs.error('[TelecomCorrelation] Could not retrieve outage.');
+            return;
+        }
+
+        // 9. Create an Incident only if one is not already linked.
+
+        if (!outage.getValue('incident')) {
+
+            var incident = new GlideRecord(INCIDENT);
+            incident.initialize();
+
+            incident.setValue(
+                'short_description',
+                'Telecom outage - ' + outage.getValue('short_description')
+            );
+
+            incident.setValue(
+                'description',
+                'Automatically created from correlated network alarms. ' +
+                'Site reference: ' + siteId
+            );
+
+            incident.setValue('impact', '1');
+            incident.setValue('urgency', '1');
+
+            var incidentId = incident.insert();
+
+            if (incidentId) {
+                outage.setValue('incident', incidentId);
+                outage.update();
+            } else {
+                gs.error(
+                    '[TelecomCorrelation] Incident creation failed for ' +
+                    outage.getValue('outage_id')
+                );
+            }
+        }
+
+        // 10. Create missing customer-impact records.
+        // TelcoImpactUtil must use impact_detected_at.
+
+        var impactResult = new TelcoImpactUtil().createForOutage(outageSysId);
+
+        // 11. Link eligible alarms without reassigning existing records.
+
+        for (var j = 0; j < qualifying.length; j++) {
+
+            var item = qualifying[j];
+
+            if (item.relatedOutage && item.relatedOutage != outageSysId) {
+                continue;
+            }
+
+            var linkAlarm = new GlideRecord(ALARM);
+
+            if (!linkAlarm.get(item.sysId)) {
+                continue;
+            }
+
+            linkAlarm.setValue('related_outage', outageSysId);
+            linkAlarm.setValue('processing_status', VALUES.correlated);
+            linkAlarm.update();
+        }
+
+        gs.info(
+            '[TelecomCorrelation] Completed. Outage: ' +
+            outage.getValue('outage_id') +
+            ', eligible alarms: ' + eligibleCount
+        );
+    },
+
+    type: 'TelecomAlarmCorrelation'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-03 04:44:59</sys_created_on>
+        <sys_id>748313eb693013107f44d1af6a9da060</sys_id>
+        <sys_mod_count>11</sys_mod_count>
+        <sys_name>TelecomAlarmCorrelation</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_script_include_748313eb693013107f44d1af6a9da060</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-14 05:43:41</sys_updated_on>
+    </sys_script_include>
+</record_update>

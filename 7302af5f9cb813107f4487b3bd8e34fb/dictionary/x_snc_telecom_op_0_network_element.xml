@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="5a132b539cf813107f4487b3bd8e343e" label="Network Element" max_length="40" name="x_snc_telecom_op_0_network_element" type="collection">
+        <element choice="1" label="Element Type" mandatory="true" max_length="40" name="element_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Switch" sequence="1" value="switch"/>
+                <element inactive_on_update="false" label="Power Unit" sequence="4" value="power_unit"/>
+                <element inactive_on_update="false" label="Fibre Link" sequence="3" value="fibre_link"/>
+                <element inactive_on_update="false" label="Router" sequence="0" value="router"/>
+                <element inactive_on_update="false" label="Tower" sequence="2" value="tower"/>
+            </choice>
+        </element>
+        <element label="Site" mandatory="true" max_length="32" name="site" reference="x_snc_telecom_op_0_network_site" type="reference"/>
+        <element label="Element Name" mandatory="true" max_length="40" name="element_name" type="string"/>
+        <element display="true" label="Element ID" mandatory="true" max_length="40" name="element_id" type="string"/>
+        <element label="Manufacturer" max_length="40" name="manufacturer" type="string"/>
+        <element choice="1" label="Operational Status" mandatory="true" max_length="40" name="operational_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Degraded" sequence="1" value="degraded"/>
+                <element inactive_on_update="false" label="Maintenance" sequence="3" value="maintenance"/>
+                <element inactive_on_update="false" label="Active" sequence="0" value="active"/>
+                <element inactive_on_update="false" label="Failed" sequence="2" value="failed"/>
+            </choice>
+        </element>
+        <index name="index" unique="true">
+            <element name="element_id"/>
+        </index>
+        <index name="index2">
+            <element name="site"/>
+        </index>
+    </element>
+</database>

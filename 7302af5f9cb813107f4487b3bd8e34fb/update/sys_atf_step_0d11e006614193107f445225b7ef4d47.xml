@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_atf_step">
+    <sys_atf_step action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <callable_outputs/>
+        <copied_from/>
+        <description>Run Server Side Validation Script</description>
+        <display_name>Run Server Side Script</display_name>
+        <inputs/>
+        <mugshots_cache_json/>
+        <notes/>
+        <order>1</order>
+        <step_config display_value="Run Server Side Script">41de4a935332120028bc29cac2dc349a</step_config>
+        <sys_class_name>sys_atf_step</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 09:59:12</sys_created_on>
+        <sys_id>0d11e006614193107f445225b7ef4d47</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Run Server Side Script</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_atf_step_0d11e006614193107f445225b7ef4d47</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 09:59:12</sys_updated_on>
+        <table/>
+        <test display_value="P3 – Simulator Repeat Execution">64ab584a610193107f445225b7ef4d31</test>
+        <timeout/>
+        <warning_message/>
+    </sys_atf_step>
+    <sys_variable_value action="delete_multiple" query="document_key=0d11e006614193107f445225b7ef4d47"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_atf_step</document>
+        <document_key>0d11e006614193107f445225b7ef4d47</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 09:59:12</sys_created_on>
+        <sys_id>b531a406614193107f445225b7ef4d05</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 09:59:12</sys_updated_on>
+        <value>3.1</value>
+        <variable display_value="Jasmine version">42f2564b73031300440211d8faf6a777</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_atf_step</document>
+        <document_key>0d11e006614193107f445225b7ef4d47</document_key>
+        <order>200</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 09:59:12</sys_created_on>
+        <sys_id>f931a406614193107f445225b7ef4d05</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 09:59:12</sys_updated_on>
+        <value>&#13;
+(function executeTest() {&#13;
+&#13;
+    var TABLE = {&#13;
+        site: 'x_snc_telecom_op_0_network_site',&#13;
+        element: 'x_snc_telecom_op_0_network_element',&#13;
+        customer: 'x_snc_telecom_op_0_enterprise_customer',&#13;
+        circuit: 'x_snc_telecom_op_0_network_circuit',&#13;
+        alarm: 'x_snc_telecom_op_0_network_alarm',&#13;
+        outage: 'x_snc_telecom_op_0_network_outage',&#13;
+        impact: 'x_snc_telecom_op_0_outage_impact'&#13;
+    };&#13;
+&#13;
+    var suffix = gs.generateGUID().substring(0, 8).toUpperCase();&#13;
+&#13;
+    function insertRecord(tableName, values, label) {&#13;
+        var gr = new GlideRecord(tableName);&#13;
+        gr.initialize();&#13;
+&#13;
+        for (var field in values) {&#13;
+            if (values.hasOwnProperty(field))&#13;
+                gr.setValue(field, values[field]);&#13;
+        }&#13;
+&#13;
+        var id = gr.insert();&#13;
+&#13;
+        if (!id)&#13;
+            throw 'P3-05: Could not create ' + label;&#13;
+&#13;
+        return id.toString();&#13;
+    }&#13;
+&#13;
+    function assertEqual(label, expected, actual) {&#13;
+        if (String(expected) !== String(actual))&#13;
+            throw 'P3-05 FAILED: ' + label +&#13;
+                '. Expected ' + expected + ', got ' + actual;&#13;
+    }&#13;
+&#13;
+    function runSimulator(simulator, siteId, elementId, label) {&#13;
+        var result = simulator.run(siteId, elementId);&#13;
+&#13;
+        if (!result || result.success !== true)&#13;
+            throw 'P3-05 FAILED: ' + label + ' simulator execution failed';&#13;
+&#13;
+        if (!result.alarmIds || result.alarmIds.length !== 2)&#13;
+            throw 'P3-05 FAILED: ' + label + ' did not return two alarms';&#13;
+&#13;
+        return result.alarmIds;&#13;
+    }&#13;
+&#13;
+    // 1. Create isolated site and element&#13;
+    var siteId = insertRecord(TABLE.site, {&#13;
+        site_id: 'P3-SITE-' + suffix,&#13;
+        site_name: 'P3 Repeat Test Site'&#13;
+    }, 'site');&#13;
+&#13;
+    var elementId = insertRecord(TABLE.element, {&#13;
+        element_id: 'P3-NE-' + suffix,&#13;
+        element_name: 'P3 Repeat Test Router',&#13;
+        site: siteId,&#13;
+        element_type: 'router',&#13;
+        operational_status: 'active'&#13;
+    }, 'element');&#13;
+&#13;
+    // 2. Create customer and one eligible circuit&#13;
+    var customerId = insertRecord(TABLE.customer, {&#13;
+        customer_id: 'P3-CUST-' + suffix,&#13;
+        customer_name: 'P3 Repeat Test Customer',&#13;
+        contact_email: 'p3repeat@example.com',&#13;
+        contract_type: 'long_term',&#13;
+        sla_response_hours: 1,&#13;
+        sla_resolution_hours: 4&#13;
+    }, 'customer');&#13;
+&#13;
+    var circuitId = insertRecord(TABLE.circuit, {&#13;
+        circuit_id: 'P3-CIR-' + suffix,&#13;
+        circuit_name: 'P3 Repeat Test Circuit',&#13;
+        customer: customerId,&#13;
+        site: siteId,&#13;
+        network_element: elementId,&#13;
+        circuit_type: 'fibre',&#13;
+        operational_status: 'active'&#13;
+    }, 'circuit');&#13;
+&#13;
+    var simulator = new TelecomAlarmSimulator();&#13;
+&#13;
+    // 3. First simulator execution&#13;
+    var firstRunIds = runSimulator(&#13;
+        simulator,&#13;
+        siteId,&#13;
+        elementId,&#13;
+        'First'&#13;
+    );&#13;
+&#13;
+    // 4. Verify the first run generated one active outage&#13;
+    var firstOutage = new GlideRecord(TABLE.outage);&#13;
+    firstOutage.addQuery('site', siteId);&#13;
+    firstOutage.addQuery('status', 'IN', 'new,investigating,dispatched,restoring');&#13;
+    firstOutage.query();&#13;
+&#13;
+    assertEqual('Active outages after first run', 1, firstOutage.getRowCount());&#13;
+&#13;
+    if (!firstOutage.next())&#13;
+        throw 'P3-05 FAILED: First run did not create an outage';&#13;
+&#13;
+    var firstOutageId = firstOutage.getUniqueValue();&#13;
+&#13;
+    // Verify one impact was created&#13;
+    var firstImpact = new GlideRecord(TABLE.impact);&#13;
+    firstImpact.addQuery('outage', firstOutageId);&#13;
+    firstImpact.addQuery('circuit', circuitId);&#13;
+    firstImpact.query();&#13;
+&#13;
+    assertEqual('First-run impact count', 1, firstImpact.getRowCount());&#13;
+&#13;
+    // 5. Second simulator execution on the SAME site and element&#13;
+    var secondRunIds = runSimulator(&#13;
+        simulator,&#13;
+        siteId,&#13;
+        elementId,&#13;
+        'Second'&#13;
+    );&#13;
+&#13;
+    // 6. Verify both runs produced four distinct alarms&#13;
+    var allAlarmIds = firstRunIds.concat(secondRunIds);&#13;
+&#13;
+    for (var i = 0; i &lt; allAlarmIds.length; i++) {&#13;
+        for (var j = i + 1; j &lt; allAlarmIds.length; j++) {&#13;
+            if (allAlarmIds[i] == allAlarmIds[j])&#13;
+                throw 'P3-05 FAILED: Simulator reused an alarm ID';&#13;
+        }&#13;
+    }&#13;
+&#13;
+    var alarms = new GlideRecord(TABLE.alarm);&#13;
+    alarms.addQuery('sys_id', 'IN', allAlarmIds.join(','));&#13;
+    alarms.query();&#13;
+&#13;
+    assertEqual('Total generated alarms', 4, alarms.getRowCount());&#13;
+&#13;
+    while (alarms.next()) {&#13;
+        assertEqual(&#13;
+            'Alarm related outage',&#13;
+            firstOutageId,&#13;
+            alarms.getValue('related_outage')&#13;
+        );&#13;
+&#13;
+        assertEqual(&#13;
+            'Alarm processing status',&#13;
+            'correlated',&#13;
+            alarms.getValue('processing_status')&#13;
+        );&#13;
+    }&#13;
+&#13;
+    // 7. Verify no duplicate active outage was created&#13;
+    var activeOutages = new GlideRecord(TABLE.outage);&#13;
+    activeOutages.addQuery('site', siteId);&#13;
+    activeOutages.addQuery('status', 'IN', 'new,investigating,dispatched,restoring');&#13;
+    activeOutages.query();&#13;
+&#13;
+    assertEqual('Active outages after second run', 1, activeOutages.getRowCount());&#13;
+&#13;
+    if (!activeOutages.next())&#13;
+        throw 'P3-05 FAILED: Active outage disappeared';&#13;
+&#13;
+    assertEqual(&#13;
+        'Outage reused',&#13;
+        firstOutageId,&#13;
+        activeOutages.getUniqueValue()&#13;
+    );&#13;
+&#13;
+    // 8. Verify no duplicate impact relationship exists&#13;
+    var finalImpact = new GlideRecord(TABLE.impact);&#13;
+    finalImpact.addQuery('outage', firstOutageId);&#13;
+    finalImpact.addQuery('circuit', circuitId);&#13;
+    finalImpact.query();&#13;
+&#13;
+    assertEqual('Final outage-circuit impact count', 1, finalImpact.getRowCount());&#13;
+&#13;
+    stepResult.setOutputMessage(&#13;
+        'P3-05 PASSED: Two simulator executions generated four distinct alarms, ' +&#13;
+        'reused one active outage and retained exactly one impact relationship.'&#13;
+    );&#13;
+&#13;
+    return true;&#13;
+&#13;
+})();&#13;
+</value>
+        <variable display_value="Test script">989d9e235324220002c6435723dc3484</variable>
+    </sys_variable_value>
+</record_update>

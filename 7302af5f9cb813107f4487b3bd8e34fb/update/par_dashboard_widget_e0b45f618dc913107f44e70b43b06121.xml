@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_widget">
+    <par_dashboard_widget action="INSERT_OR_UPDATE">
+        <canvas display_value="">308d3aa18d0913107f44e70b43b06153</canvas>
+        <component display_value="Filter">226449101138d0dff1abe0e1566c8b2a</component>
+        <component_props>{"filterId":"1k9d2v7kml8v764jjbig","filterName":"Label","filterCustomId":"","filterComponentType":"singleselect","datasource":{"type":"table","payload":{"field":"status","fieldType":"choice","table":"x_snc_telecom_op_0_network_outage","primaryKey":"sys_id"},"choices":[{"value":"","selected":false},{"value":"new","selected":true},{"value":"investigating","selected":true},{"value":"dispatched","selected":true},{"value":"restoring","selected":true},{"value":"resolved","selected":false},{"value":"closed","selected":false}]},"targets":[{"type":"table","payload":{"field":"status","table":"x_snc_telecom_op_0_network_outage","primaryKey":"sys_id"}}],"defaultSelectedItems":[],"defaultSelectedDateRange":{"range":""},"dateFilterView":"calendar-reldates","sort":"ASC","filterElementType":"pill","isShowSelectedValueInPill":true,"filterElementLayout":"vertical","enableClearFilter":true,"primaryActionLabel":"Apply","maxElements":500,"filterConfigurations":"@state.parFilters","cascadeScope":"788d3aa18d0913107f44e70b43b0614f","isDashboard":true,"isGroup":false,"value":[],"cascadingConfig":{"filtersFollowing":[],"filterM2MConfigurations":[]}}</component_props>
+        <h>4</h>
+        <name/>
+        <required_translations>[{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.e0b45f618dc913107f44e70b43b06121","message":"Label"},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.e0b45f618dc913107f44e70b43b06121","message":"Apply"}]</required_translations>
+        <stored_component/>
+        <sys_class_name>par_dashboard_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 09:46:24</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>e0b45f618dc913107f44e70b43b06121</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>par_dashboard_widget_e0b45f618dc913107f44e70b43b06121</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 08:12:35</sys_updated_on>
+        <visualization/>
+        <w>3</w>
+        <widget_props/>
+        <x>0</x>
+        <y>0</y>
+    </par_dashboard_widget>
+</record_update>

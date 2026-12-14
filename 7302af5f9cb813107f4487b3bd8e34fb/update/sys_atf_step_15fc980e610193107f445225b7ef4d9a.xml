@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_atf_step">
+    <sys_atf_step action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <callable_outputs/>
+        <copied_from/>
+        <description>Run Server Side Validation Script</description>
+        <display_name>Run Server Side Script</display_name>
+        <inputs/>
+        <mugshots_cache_json/>
+        <notes/>
+        <order>1</order>
+        <step_config display_value="Run Server Side Script">41de4a935332120028bc29cac2dc349a</step_config>
+        <sys_class_name>sys_atf_step</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 09:42:05</sys_created_on>
+        <sys_id>15fc980e610193107f445225b7ef4d9a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Run Server Side Script</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_atf_step_15fc980e610193107f445225b7ef4d9a</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 09:42:05</sys_updated_on>
+        <table/>
+        <test display_value="P3 – Simulator Creates Alarms">37ba1cc6610193107f445225b7ef4d62</test>
+        <timeout/>
+        <warning_message/>
+    </sys_atf_step>
+    <sys_variable_value action="delete_multiple" query="document_key=15fc980e610193107f445225b7ef4d9a"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_atf_step</document>
+        <document_key>15fc980e610193107f445225b7ef4d9a</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 09:42:05</sys_created_on>
+        <sys_id>434d144e610193107f445225b7ef4d80</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 09:42:05</sys_updated_on>
+        <value>3.1</value>
+        <variable display_value="Jasmine version">42f2564b73031300440211d8faf6a777</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_atf_step</document>
+        <document_key>15fc980e610193107f445225b7ef4d9a</document_key>
+        <order>200</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 09:42:05</sys_created_on>
+        <sys_id>cb4d144e610193107f445225b7ef4d80</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 09:42:05</sys_updated_on>
+        <value>(function executeTest() {&#13;
+&#13;
+    var TABLE = {&#13;
+        site: 'x_snc_telecom_op_0_network_site',&#13;
+        element: 'x_snc_telecom_op_0_network_element',&#13;
+        alarm: 'x_snc_telecom_op_0_network_alarm'&#13;
+    };&#13;
+&#13;
+    var suffix = gs.generateGUID().substring(0, 8).toUpperCase();&#13;
+&#13;
+    function insertRecord(tableName, values, label) {&#13;
+        var gr = new GlideRecord(tableName);&#13;
+        gr.initialize();&#13;
+&#13;
+        for (var field in values) {&#13;
+            if (values.hasOwnProperty(field))&#13;
+                gr.setValue(field, values[field]);&#13;
+        }&#13;
+&#13;
+        var id = gr.insert();&#13;
+&#13;
+        if (!id)&#13;
+            throw 'P3-01: Could not create ' + label;&#13;
+&#13;
+        return id.toString();&#13;
+    }&#13;
+&#13;
+    function assertEqual(label, expected, actual) {&#13;
+        if (String(expected) !== String(actual))&#13;
+            throw 'P3-01 FAILED: ' + label +&#13;
+                '. Expected ' + expected + ', got ' + actual;&#13;
+    }&#13;
+&#13;
+    // Create an isolated site&#13;
+    var siteId = insertRecord(TABLE.site, {&#13;
+        site_id: 'P3-SITE-' + suffix,&#13;
+        site_name: 'P3 Simulator Test Site'&#13;
+    }, 'site');&#13;
+&#13;
+    // Create an isolated element&#13;
+    var elementId = insertRecord(TABLE.element, {&#13;
+        element_id: 'P3-NE-' + suffix,&#13;
+        element_name: 'P3 Simulator Test Router',&#13;
+        site: siteId,&#13;
+        element_type: 'router',&#13;
+        operational_status: 'active'&#13;
+    }, 'network element');&#13;
+&#13;
+    // Call the same server-side simulator used by Run Alarm Demo&#13;
+    var simulator = new TelecomAlarmSimulator();&#13;
+    var result = simulator.run(siteId, elementId);&#13;
+&#13;
+    if (!result)&#13;
+        throw 'P3-01 FAILED: Simulator returned no result';&#13;
+&#13;
+    if (result.success !== true)&#13;
+        throw 'P3-01 FAILED: Simulator reported failure';&#13;
+&#13;
+    if (!result.alarmIds || result.alarmIds.length !== 2)&#13;
+        throw 'P3-01 FAILED: Simulator did not return exactly two alarm IDs';&#13;
+&#13;
+    var firstId = result.alarmIds[0];&#13;
+    var secondId = result.alarmIds[1];&#13;
+&#13;
+    if (firstId === secondId)&#13;
+        throw 'P3-01 FAILED: Alarm IDs are not unique';&#13;
+&#13;
+    // Verify both actual alarm records&#13;
+    var first = new GlideRecord(TABLE.alarm);&#13;
+    if (!first.get(firstId))&#13;
+        throw 'P3-01 FAILED: First alarm does not exist';&#13;
+&#13;
+    var second = new GlideRecord(TABLE.alarm);&#13;
+    if (!second.get(secondId))&#13;
+        throw 'P3-01 FAILED: Second alarm does not exist';&#13;
+&#13;
+    // Validate their shared site and element&#13;
+    assertEqual('First alarm site', siteId, first.getValue('site'));&#13;
+    assertEqual('Second alarm site', siteId, second.getValue('site'));&#13;
+&#13;
+    assertEqual('First alarm element', elementId, first.getValue('network_element'));&#13;
+    assertEqual('Second alarm element', elementId, second.getValue('network_element'));&#13;
+&#13;
+    // Validate severity&#13;
+    var severities = [&#13;
+        first.getValue('severity'),&#13;
+        second.getValue('severity')&#13;
+    ];&#13;
+&#13;
+    if (severities.indexOf('critical') &lt; 0 ||&#13;
+        severities.indexOf('major') &lt; 0) {&#13;
+        throw 'P3-01 FAILED: Expected one Critical and one Major alarm';&#13;
+    }&#13;
+&#13;
+    // Validate unique alarm IDs&#13;
+    if (first.getValue('alarm_id') == second.getValue('alarm_id'))&#13;
+        throw 'P3-01 FAILED: Duplicate alarm_id values';&#13;
+&#13;
+    // Validate event-time window&#13;
+    var firstTime = new GlideDateTime(first.getValue('received_time'));&#13;
+    var secondTime = new GlideDateTime(second.getValue('received_time'));&#13;
+&#13;
+    var difference = Math.abs(&#13;
+        secondTime.getNumericValue() - firstTime.getNumericValue()&#13;
+    );&#13;
+&#13;
+    if (difference &gt; 600000)&#13;
+        throw 'P3-01 FAILED: Alarm timestamps exceed ten minutes';&#13;
+&#13;
+    if (difference === 0)&#13;
+        throw 'P3-01 FAILED: Alarm timestamps are identical';&#13;
+&#13;
+    stepResult.setOutputMessage(&#13;
+        'P3-01 PASSED: Simulator generated two distinct, valid alarms ' +&#13;
+        'for the same site and element, with Critical/Major severity ' +&#13;
+        'and timestamps within ten minutes.'&#13;
+    );&#13;
+&#13;
+    return true;&#13;
+&#13;
+})();&#13;
+</value>
+        <variable display_value="Test script">989d9e235324220002c6435723dc3484</variable>
+    </sys_variable_value>
+</record_update>

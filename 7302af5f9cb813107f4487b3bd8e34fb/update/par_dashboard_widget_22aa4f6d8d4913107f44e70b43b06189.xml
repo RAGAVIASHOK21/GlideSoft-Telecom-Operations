@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_widget">
+    <par_dashboard_widget action="INSERT_OR_UPDATE">
+        <canvas display_value="">308d3aa18d0913107f44e70b43b06153</canvas>
+        <component display_value="Pie">96abe7e38d8790718022c5630a92176c</component>
+        <component_props>{"configVersion":"23.0.0-ci-SNAPSHOT","showDataLabels":true,"dataLabelsType":"both","truncationType":"end","showRegister":true,"registerPosition":"bottom","registerOrientation":"horizontal","showRegisterOnSameLine":false,"showRegisterValue":false,"legendHorizontalAlignment":"center","legendExpandToFit":false,"showRegisterPercentage":false,"showPercentageOfTotalInTooltip":true,"colorConfig":{"type":"default"},"newReporting":false,"enableAddZerosAtApi":true,"additionalGroupByConfig":[],"dataSources":[{"isDatabaseView":false,"allowRealTime":true,"label":"Network Alarm","sourceType":"table","tableOrViewName":"x_snc_telecom_op_0_network_alarm","preferredVisualizations":["d24d53f60350de7a652caf3188a46ed2"],"id":"dGFibGV4X3NuY190ZWxlY29tX29wXzBfbmV0d29ya19hbGFybTE3OTY4MDY5MTA4MjU=","dataCategories":["trend","group","simple"]}],"showHeader":true,"showTotalAggregate":false,"showSubAggregate":false,"showFirstGroupAggregate":false,"showSecondGroupAggregate":false,"hideMatrixAggregate":false,"lineClamp":1,"headerTitleAlignment":"start","wrapTitle":false,"showLoadingIndicator":false,"showHeaderSeparator":false,"contextMenuActions":[],"headingLevel":2,"description":"Monitor network alarms based on severity levels.","showBorder":true,"bareBorder":false,"telemetry":null,"showDataPassthrough":false,"showAdditionalGroupBySelector":false,"allowAdditionalGroupByPerMetric":false,"metrics":[{"dataSource":"dGFibGV4X3NuY190ZWxlY29tX29wXzBfbmV0d29ya19hbGFybTE3OTY4MDY5MTA4MjU=","id":"ZEdGaWJHVjRYM051WTE5MFpXeGxZMjl0WDI5d1h6QmZibVYwZDI5eWExOWhiR0Z5YlRFM09UWTRNRFk1TVRBNE1qVT0xNzk2ODA2OTEzNDYy","aggregateFunction":"COUNT","numberFormat":{"customFormat":false},"axisId":"primary"}],"groupBy":[{"groupBy":[{"dataSource":"dGFibGV4X3NuY190ZWxlY29tX29wXzBfbmV0d29ya19hbGFybTE3OTY4MDY5MTA4MjU=","groupByField":"severity","isRange":false,"isChoice":true,"isPaBucket":false}],"maxNumberOfGroups":10,"numberOfGroupsBasedOn":"NO_OF_GROUP_BASED_ON_PER_METRIC","showOthers":false,"disableRanges":false}],"filterPerMetric":[],"sortBy":"value","sortByOrder":"desc","trendBy":null,"showChange":false,"showChangePercentage":false,"showTarget":false,"showForecast":false,"showForecastRange":false,"showTrend":false,"showConfidenceBand":false,"showGapPercentage":false,"showSparkline":false,"showMetricLabel":false,"showThreshold":false,"showComment":false,"showTotalValue":false,"followFilters":true,"showFilterIcon":true,"enableRealTimeUpdate":false,"enableDrilldown":true,"enableClickAndStay":false,"showDataTable":false,"enableCustomEmptyState":false,"componentId":"l7ho48zj","emptyStateIllustration":"no-data","emptyStateHeading":"No data available.","emptyStateHeadingLevel":3,"emptyStateContent":"There are no scores available for the selected criteria. Contact your admin for more info.","emptyStateAlignment":"vertical-centered","refreshFrequency":null,"hideDevSettings":false,"configPropModifiers":{},"filterConfigurations":"@state.parFilters","showMaximumRange":false,"allowChangeDateRange":false,"showDateRangeByDefault":false,"applyDateRange":false,"numberOfPeriods":3,"showAbsolutePeriod":false,"autoAggregatePeriods":false,"scoreType":null,"showChangeFrom":"previous","useCurrentDateForEnd":false,"period":"M","useDataCache":false,"cacheExpirationTime":0,"showCacheTime":true,"dateFormat":"default","showRefresh":true,"showExportOptions":true,"showFilterAsSeparateSeries":false,"userInfo":"@context.session.user","colors":{}}</component_props>
+        <h>14</h>
+        <name>NOC – Network Alarms by Severity</name>
+        <required_translations>[{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.22aa4f6d8d4913107f44e70b43b06189","message":"Network Alarm"},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.22aa4f6d8d4913107f44e70b43b06189","message":"Monitor network alarms based on severity levels."},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.22aa4f6d8d4913107f44e70b43b06189","message":"No data available."},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.22aa4f6d8d4913107f44e70b43b06189","message":"There are no scores available for the selected criteria. Contact your admin for more info."}]</required_translations>
+        <stored_component display_value="NOC – Network Alarms by Severity">416a836d8d4913107f44e70b43b0610c</stored_component>
+        <sys_class_name>par_dashboard_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 09:02:34</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>22aa4f6d8d4913107f44e70b43b06189</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>NOC – Network Alarms by Severity</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>par_dashboard_widget_22aa4f6d8d4913107f44e70b43b06189</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 08:12:35</sys_updated_on>
+        <visualization/>
+        <w>6</w>
+        <widget_props/>
+        <x>0</x>
+        <y>50</y>
+    </par_dashboard_widget>
+</record_update>

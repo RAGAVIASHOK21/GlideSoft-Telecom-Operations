@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_widget">
+    <par_dashboard_widget action="DELETE">
+        <canvas display_value="">308d3aa18d0913107f44e70b43b06153</canvas>
+        <component display_value="Single score">d24d53f60350de7a652caf3188a46ed2</component>
+        <component_props>{"scoreSize":"auto","scoreAlignment":"start","headingPosition":"top","sparklineStyle":"area","scoreIcon":"","iconStyle":"background","showScoreDate":false,"useRelativeScoreTime":false,"showScoreUpdateTime":false,"showZero":true,"wrapElements":false,"newReporting":false,"enableAddZerosAtApi":true,"additionalGroupByConfig":[],"showHeader":true,"showTotalAggregate":false,"showSubAggregate":false,"showFirstGroupAggregate":false,"showSecondGroupAggregate":false,"hideMatrixAggregate":false,"lineClamp":1,"headerTitleAlignment":"start","wrapTitle":false,"showLoadingIndicator":false,"showHeaderSeparator":false,"contextMenuActions":[],"headingLevel":2,"showBorder":true,"bareBorder":false,"telemetry":null,"showDataPassthrough":false,"showAdditionalGroupBySelector":false,"allowAdditionalGroupByPerMetric":false,"sortByOrder":"desc","showChange":false,"showChangePercentage":false,"showTarget":false,"showForecast":false,"showForecastRange":false,"showTrend":false,"showConfidenceBand":false,"showGapPercentage":false,"showSparkline":false,"showMetricLabel":false,"showThreshold":false,"showComment":false,"followFilters":true,"showFilterIcon":true,"enableRealTimeUpdate":false,"enableDrilldown":true,"enableClickAndStay":false,"showDataTable":false,"enableCustomEmptyState":false,"emptyStateIllustration":"no-data","emptyStateHeading":"No data available.","emptyStateHeadingLevel":3,"emptyStateContent":"There are no scores available for the selected criteria. Contact your admin for more info.","emptyStateAlignment":"vertical-centered","hideDevSettings":false,"configPropModifiers":{},"showMaximumRange":false,"allowChangeDateRange":false,"showDateRangeByDefault":false,"applyDateRange":false,"numberOfPeriods":3,"showAbsolutePeriod":false,"autoAggregatePeriods":false,"scoreType":null,"showChangeFrom":false,"useCurrentDateForEnd":false,"period":"M","useDataCache":false,"cacheExpirationTime":0,"showCacheTime":true,"dateFormat":"default","showRefresh":true,"showExportOptions":true,"showFilterAsSeparateSeries":false,"userInfo":"@context.session.user","colors":{},"filterConfigurations":[],"componentId":"542mpuj9","filterPerMetric":[],"sortBy":"value","configVersion":"23.0.0-ci-SNAPSHOT","colorConfig":{"type":"default"},"dataSources":[{"isDatabaseView":false,"allowRealTime":true,"label":"Network Alarm","sourceType":"table","tableOrViewName":"x_snc_telecom_op_0_network_alarm","filterQuery":"severity=critical^ORseverity=major^processing_status=new","preferredVisualizations":["d24d53f60350de7a652caf3188a46ed2"],"id":"dGFibGV4X3NuY190ZWxlY29tX29wXzBfbmV0d29ya19hbGFybTE3OTY4MDI2Nzk5MzM=","dataCategories":["trend","group","simple"]}],"metrics":[{"dataSource":"dGFibGV4X3NuY190ZWxlY29tX29wXzBfbmV0d29ya19hbGFybTE3OTY4MDI2Nzk5MzM=","id":"ZEdGaWJHVjRYM051WTE5MFpXeGxZMjl0WDI5d1h6QmZibVYwZDI5eWExOWhiR0Z5YlRFM09UWTRNREkyTnprNU16TT0xNzk2ODAyNjgyOTc2","aggregateFunction":"COUNT","numberFormat":{"customFormat":false},"axisId":"primary"}]}</component_props>
+        <h>12</h>
+        <name>NOC – Critical New Alarms</name>
+        <required_translations>[{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.cc0ff6658d0913107f44e70b43b061d4","message":"Network Alarm"},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.cc0ff6658d0913107f44e70b43b061d4","message":"No data available."},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.cc0ff6658d0913107f44e70b43b061d4","message":"There are no scores available for the selected criteria. Contact your admin for more info."}]</required_translations>
+        <stored_component display_value="NOC – Critical New Alarms">efd972a98dc513107f44e70b43b061dc</stored_component>
+        <sys_class_name>par_dashboard_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 08:11:37</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>cc0ff6658d0913107f44e70b43b061d4</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>NOC – Critical New Alarms</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>par_dashboard_widget_cc0ff6658d0913107f44e70b43b061d4</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 06:44:03</sys_updated_on>
+        <visualization/>
+        <w>12</w>
+        <widget_props/>
+        <x>24</x>
+        <y>0</y>
+    </par_dashboard_widget>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</application>
+        <file_path/>
+        <instance_id>b105706197b0175007d2fd81c153afc7</instance_id>
+        <instance_name>sya-nov-3729-0036</instance_name>
+        <name>par_dashboard_widget_cc0ff6658d0913107f44e70b43b061d4</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_widget"><par_dashboard_widget action="INSERT_OR_UPDATE"><canvas display_value="">308d3aa18d0913107f44e70b43b06153</canvas><component display_value="Single score">d24d53f60350de7a652caf3188a46ed2</component><component_props>{"scoreSize":"auto","scoreAlignment":"start","headingPosition":"top","sparklineStyle":"area","scoreIcon":"","iconStyle":"background","showScoreDate":false,"useRelativeScoreTime":false,"showScoreUpdateTime":false,"showZero":true,"wrapElements":false,"newReporting":false,"enableAddZerosAtApi":true,"additionalGroupByConfig":[],"showHeader":true,"showTotalAggregate":false,"showSubAggregate":false,"showFirstGroupAggregate":false,"showSecondGroupAggregate":false,"hideMatrixAggregate":false,"lineClamp":1,"headerTitleAlignment":"start","wrapTitle":false,"showLoadingIndicator":false,"showHeaderSeparator":false,"contextMenuActions":[],"headingLevel":2,"showBorder":true,"bareBorder":false,"telemetry":null,"showDataPassthrough":false,"showAdditionalGroupBySelector":false,"allowAdditionalGroupByPerMetric":false,"sortByOrder":"desc","showChange":false,"showChangePercentage":false,"showTarget":false,"showForecast":false,"showForecastRange":false,"showTrend":false,"showConfidenceBand":false,"showGapPercentage":false,"showSparkline":false,"showMetricLabel":false,"showThreshold":false,"showComment":false,"followFilters":true,"showFilterIcon":true,"enableRealTimeUpdate":false,"enableDrilldown":true,"enableClickAndStay":false,"showDataTable":false,"enableCustomEmptyState":false,"emptyStateIllustration":"no-data","emptyStateHeading":"No data available.","emptyStateHeadingLevel":3,"emptyStateContent":"There are no scores available for the selected criteria. Contact your admin for more info.","emptyStateAlignment":"vertical-centered","hideDevSettings":false,"configPropModifiers":{},"showMaximumRange":false,"allowChangeDateRange":false,"showDateRangeByDefault":false,"applyDateRange":false,"numberOfPeriods":3,"showAbsolutePeriod":false,"autoAggregatePeriods":false,"scoreType":null,"showChangeFrom":false,"useCurrentDateForEnd":false,"period":"M","useDataCache":false,"cacheExpirationTime":0,"showCacheTime":true,"dateFormat":"default","showRefresh":true,"showExportOptions":true,"showFilterAsSeparateSeries":false,"userInfo":"@context.session.user","colors":{},"filterConfigurations":[],"componentId":"542mpuj9","filterPerMetric":[],"sortBy":"value","configVersion":"23.0.0-ci-SNAPSHOT","colorConfig":{"type":"default"},"dataSources":[{"isDatabaseView":false,"allowRealTime":true,"label":"Network Alarm","sourceType":"table","tableOrViewName":"x_snc_telecom_op_0_network_alarm","filterQuery":"severity=critical^ORseverity=major^processing_status=new","preferredVisualizations":["d24d53f60350de7a652caf3188a46ed2"],"id":"dGFibGV4X3NuY190ZWxlY29tX29wXzBfbmV0d29ya19hbGFybTE3OTY4MDI2Nzk5MzM=","dataCategories":["trend","group","simple"]}],"metrics":[{"dataSource":"dGFibGV4X3NuY190ZWxlY29tX29wXzBfbmV0d29ya19hbGFybTE3OTY4MDI2Nzk5MzM=","id":"ZEdGaWJHVjRYM051WTE5MFpXeGxZMjl0WDI5d1h6QmZibVYwZDI5eWExOWhiR0Z5YlRFM09UWTRNREkyTnprNU16TT0xNzk2ODAyNjgyOTc2","aggregateFunction":"COUNT","numberFormat":{"customFormat":false},"axisId":"primary"}]}</component_props><h>12</h><name>NOC – Critical New Alarms</name><required_translations>[{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.cc0ff6658d0913107f44e70b43b061d4","message":"Network Alarm"},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.cc0ff6658d0913107f44e70b43b061d4","message":"No data available."},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.cc0ff6658d0913107f44e70b43b061d4","message":"There are no scores available for the selected criteria. Contact your admin for more info."}]</required_translations><stored_component display_value="NOC – Critical New Alarms">efd972a98dc513107f44e70b43b061dc</stored_component><sys_class_name>par_dashboard_widget</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-09 08:11:37</sys_created_on><sys_domain>global</sys_domain><sys_domain_path>/</sys_domain_path><sys_id>cc0ff6658d0913107f44e70b43b061d4</sys_id><sys_mod_count>1</sys_mod_count><sys_name>NOC – Critical New Alarms</sys_name><sys_overrides/><sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package><sys_policy/><sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope><sys_update_name>par_dashboard_widget_cc0ff6658d0913107f44e70b43b061d4</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-10 06:44:03</sys_updated_on><visualization/><w>12</w><widget_props/><x>24</x><y>0</y></par_dashboard_widget></record_update>]]></payload>
+        <payload_hash>1927428800</payload_hash>
+        <record_name>NOC – Critical New Alarms</record_name>
+        <reverted_from/>
+        <source>7702ef5f9cb813107f4487b3bd8e340e</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 06:44:03</sys_created_on>
+        <sys_id>cf84ffb961c953107f445225b7ef4da5</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a25eb1d7b60000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 06:44:03</sys_updated_on>
+        <type>PAR Dashboard Widget</type>
+        <update_guid>0784ffb966c953101ae05fccf6d820a5</update_guid>
+        <update_guid_history>0784ffb966c953101ae05fccf6d820a5:1927428800,480ff665e80913106a26a166578cb2d7:1506970914</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="NOC – Critical New Alarms">54d8c8c2618d53107f445225b7ef4d96</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 08:12:36</sys_created_on>
+        <sys_db_object display_value="" name="par_dashboard_widget">par_dashboard_widget</sys_db_object>
+        <sys_id>18c64f5d095044509c7f09a24356e310</sys_id>
+        <sys_metadata>cc0ff6658d0913107f44e70b43b061d4</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>NOC – Critical New Alarms</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_scope_delete display_value="">0ad30132c5014f8483794fe3408854c4</sys_scope_delete>
+        <sys_update_name>par_dashboard_widget_cc0ff6658d0913107f44e70b43b061d4</sys_update_name>
+        <sys_update_version display_value="par_dashboard_widget_cc0ff6658d0913107f44e70b43b061d4">cf84ffb961c953107f445225b7ef4da5</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 08:12:36</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_atf_step">
+    <sys_atf_step action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <callable_outputs/>
+        <copied_from/>
+        <description>Run Server Side Validation Script</description>
+        <display_name>Run Server Side Script</display_name>
+        <inputs/>
+        <mugshots_cache_json/>
+        <notes/>
+        <order>1</order>
+        <step_config display_value="Run Server Side Script">41de4a935332120028bc29cac2dc349a</step_config>
+        <sys_class_name>sys_atf_step</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 09:57:19</sys_created_on>
+        <sys_id>8930e882614193107f445225b7ef4d6d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Run Server Side Script</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_atf_step_8930e882614193107f445225b7ef4d6d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 09:57:19</sys_updated_on>
+        <table/>
+        <test display_value="P3 – Impact Integration">e77bd04a610193107f445225b7ef4de4</test>
+        <timeout/>
+        <warning_message/>
+    </sys_atf_step>
+    <sys_variable_value action="delete_multiple" query="document_key=8930e882614193107f445225b7ef4d6d"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_atf_step</document>
+        <document_key>8930e882614193107f445225b7ef4d6d</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 09:57:19</sys_created_on>
+        <sys_id>52c028c2614193107f445225b7ef4da9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 09:57:19</sys_updated_on>
+        <value>3.1</value>
+        <variable display_value="Jasmine version">42f2564b73031300440211d8faf6a777</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_atf_step</document>
+        <document_key>8930e882614193107f445225b7ef4d6d</document_key>
+        <order>200</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 09:57:19</sys_created_on>
+        <sys_id>96c028c2614193107f445225b7ef4da9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 09:57:19</sys_updated_on>
+        <value>(function executeTest() {&#13;
+&#13;
+    var TABLE = {&#13;
+        site: 'x_snc_telecom_op_0_network_site',&#13;
+        element: 'x_snc_telecom_op_0_network_element',&#13;
+        customer: 'x_snc_telecom_op_0_enterprise_customer',&#13;
+        circuit: 'x_snc_telecom_op_0_network_circuit',&#13;
+        alarm: 'x_snc_telecom_op_0_network_alarm',&#13;
+        outage: 'x_snc_telecom_op_0_network_outage',&#13;
+        impact: 'x_snc_telecom_op_0_outage_impact'&#13;
+    };&#13;
+&#13;
+    var suffix = gs.generateGUID().substring(0, 8).toUpperCase();&#13;
+&#13;
+    function insertRecord(tableName, values, label) {&#13;
+        var gr = new GlideRecord(tableName);&#13;
+        gr.initialize();&#13;
+&#13;
+        for (var field in values) {&#13;
+            if (values.hasOwnProperty(field))&#13;
+                gr.setValue(field, values[field]);&#13;
+        }&#13;
+&#13;
+        var id = gr.insert();&#13;
+&#13;
+        if (!id)&#13;
+            throw 'P3-04: Could not create ' + label;&#13;
+&#13;
+        return id.toString();&#13;
+    }&#13;
+&#13;
+    function assertEqual(label, expected, actual) {&#13;
+        if (String(expected) !== String(actual))&#13;
+            throw 'P3-04 FAILED: ' + label +&#13;
+                '. Expected ' + expected + ', got ' + actual;&#13;
+    }&#13;
+&#13;
+    // 1. Create site and element&#13;
+    var siteId = insertRecord(TABLE.site, {&#13;
+        site_id: 'P3-SITE-' + suffix,&#13;
+        site_name: 'P3 Impact Test Site'&#13;
+    }, 'site');&#13;
+&#13;
+    var elementId = insertRecord(TABLE.element, {&#13;
+        element_id: 'P3-NE-' + suffix,&#13;
+        element_name: 'P3 Impact Test Router',&#13;
+        site: siteId,&#13;
+        element_type: 'router',&#13;
+        operational_status: 'active'&#13;
+    }, 'element');&#13;
+&#13;
+    // 2. Create two independent customers&#13;
+    var customer1 = insertRecord(TABLE.customer, {&#13;
+        customer_id: 'P3-CUST-A-' + suffix,&#13;
+        customer_name: 'P3 Impact Customer A',&#13;
+        contact_email: 'p3a@example.com',&#13;
+        contract_type: 'long_term',&#13;
+        sla_response_hours: 1,&#13;
+        sla_resolution_hours: 4&#13;
+    }, 'customer A');&#13;
+&#13;
+    var customer2 = insertRecord(TABLE.customer, {&#13;
+        customer_id: 'P3-CUST-B-' + suffix,&#13;
+        customer_name: 'P3 Impact Customer B',&#13;
+        contact_email: 'p3b@example.com',&#13;
+        contract_type: 'long_term',&#13;
+        sla_response_hours: 2,&#13;
+        sla_resolution_hours: 6&#13;
+    }, 'customer B');&#13;
+&#13;
+    // 3. Create two active circuits at the same site&#13;
+    var circuit1 = insertRecord(TABLE.circuit, {&#13;
+        circuit_id: 'P3-CIR-A-' + suffix,&#13;
+        circuit_name: 'P3 Impact Circuit A',&#13;
+        customer: customer1,&#13;
+        site: siteId,&#13;
+        network_element: elementId,&#13;
+        circuit_type: 'fibre',&#13;
+        operational_status: 'active'&#13;
+    }, 'circuit A');&#13;
+&#13;
+    var circuit2 = insertRecord(TABLE.circuit, {&#13;
+        circuit_id: 'P3-CIR-B-' + suffix,&#13;
+        circuit_name: 'P3 Impact Circuit B',&#13;
+        customer: customer2,&#13;
+        site: siteId,&#13;
+        network_element: elementId,&#13;
+        circuit_type: 'fibre',&#13;
+        operational_status: 'active'&#13;
+    }, 'circuit B');&#13;
+&#13;
+    // 4. Insert alarms and let the actual Business Rule run&#13;
+    var firstTime = new GlideDateTime();&#13;
+    firstTime.addSeconds(-60);&#13;
+&#13;
+    var secondTime = new GlideDateTime();&#13;
+&#13;
+    insertRecord(TABLE.alarm, {&#13;
+        alarm_id: 'P3-CRIT-' + suffix,&#13;
+        site: siteId,&#13;
+        network_element: elementId,&#13;
+        alarm_type: 'link_down',&#13;
+        severity: 'critical',&#13;
+        description: 'P3 Impact Critical Alarm',&#13;
+        received_time: firstTime.getValue(),&#13;
+        processing_status: 'new'&#13;
+    }, 'Critical alarm');&#13;
+&#13;
+    insertRecord(TABLE.alarm, {&#13;
+        alarm_id: 'P3-MAJOR-' + suffix,&#13;
+        site: siteId,&#13;
+        network_element: elementId,&#13;
+        alarm_type: 'link_down',&#13;
+        severity: 'major',&#13;
+        description: 'P3 Impact Major Alarm',&#13;
+        received_time: secondTime.getValue(),&#13;
+        processing_status: 'new'&#13;
+    }, 'Major alarm');&#13;
+&#13;
+    // 5. Find the generated outage&#13;
+    var outage = new GlideRecord(TABLE.outage);&#13;
+    outage.addQuery('site', siteId);&#13;
+    outage.addQuery('status', 'IN', 'new,investigating,dispatched,restoring');&#13;
+    outage.query();&#13;
+&#13;
+    assertEqual('Active outage count', 1, outage.getRowCount());&#13;
+&#13;
+    if (!outage.next())&#13;
+        throw 'P3-04 FAILED: Outage not found';&#13;
+&#13;
+    var outageId = outage.getUniqueValue();&#13;
+&#13;
+    // 6. Verify exactly two impacts&#13;
+    var impacts = new GlideRecord(TABLE.impact);&#13;
+    impacts.addQuery('outage', outageId);&#13;
+    impacts.query();&#13;
+&#13;
+    assertEqual('Impact record count', 2, impacts.getRowCount());&#13;
+&#13;
+    var foundCircuit1 = false;&#13;
+    var foundCircuit2 = false;&#13;
+&#13;
+    while (impacts.next()) {&#13;
+&#13;
+        var circuitId = impacts.getValue('circuit');&#13;
+        var customerId = impacts.getValue('customer');&#13;
+&#13;
+        if (circuitId == circuit1) {&#13;
+            foundCircuit1 = true;&#13;
+            assertEqual('Circuit A customer', customer1, customerId);&#13;
+        } else if (circuitId == circuit2) {&#13;
+            foundCircuit2 = true;&#13;
+            assertEqual('Circuit B customer', customer2, customerId);&#13;
+        } else {&#13;
+            throw 'P3-04 FAILED: Unexpected circuit impact found';&#13;
+        }&#13;
+&#13;
+        assertEqual(&#13;
+            'Impact status',&#13;
+            'affected',&#13;
+            impacts.getValue('impact_status')&#13;
+        );&#13;
+    }&#13;
+&#13;
+    if (!foundCircuit1 || !foundCircuit2)&#13;
+        throw 'P3-04 FAILED: One or more expected circuit impacts are missing';&#13;
+&#13;
+    // 7. Verify no duplicate outage-circuit relationship&#13;
+    var duplicateCheck = new GlideAggregate(TABLE.impact);&#13;
+    duplicateCheck.addQuery('outage', outageId);&#13;
+    duplicateCheck.addAggregate('COUNT');&#13;
+    duplicateCheck.query();&#13;
+&#13;
+    if (!duplicateCheck.next())&#13;
+        throw 'P3-04 FAILED: Could not verify impact count';&#13;
+&#13;
+    assertEqual(&#13;
+        'Total impact relationships',&#13;
+        2,&#13;
+        parseInt(duplicateCheck.getAggregate('COUNT'), 10)&#13;
+    );&#13;
+&#13;
+    stepResult.setOutputMessage(&#13;
+        'P3-04 PASSED: Both eligible circuits have exactly one Outage Impact ' +&#13;
+        'with the correct customer references.'&#13;
+    );&#13;
+&#13;
+    return true;&#13;
+&#13;
+})();&#13;
+</value>
+        <variable display_value="Test script">989d9e235324220002c6435723dc3484</variable>
+    </sys_variable_value>
+</record_update>

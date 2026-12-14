@@ -1,0 +1,3625 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[
+api.controller = function() {
+    var c = this;
+
+    c.navigation = [
+        { id: 'overview', label: 'NOC Operations', icon: 'fa-dashboard' },
+        { id: 'alarms', label: 'Alarm & Outage', icon: 'fa-bell' },
+        { id: 'impact', label: 'Impact Map', icon: 'fa-map-marker' },
+        { id: 'dispatch', label: 'Field Dispatch', icon: 'fa-truck' },
+        { id: 'sla', label: 'SLA & Communications', icon: 'fa-clock-o' },
+        { id: 'customer', label: 'Customer Care', icon: 'fa-users' }
+    ];
+
+    c.descriptions = {
+        overview: 'Monitor the overall network situation, incidents and service health.',
+        alarms: 'Monitor incoming alarms, automated correlation and network outages.',
+        impact: 'Explore network sites, circuits and affected enterprise customers.',
+        dispatch: 'Coordinate engineer assignments, restoration work and escalation.',
+        sla: 'Monitor customer SLA deadlines and manage outage communications.',
+        customer: 'Preview customer-impact information and sent service updates.'
+    };
+
+    c.activeView = 'overview';
+    c.pageTitle = 'NOC Operations';
+    c.pageDescription = c.descriptions.overview;
+
+    c.sidebarCollapsed = false;
+    c.loading = false;
+    c.hasLoaded = false;
+    c.error = '';
+    c.lastUpdated = '';
+    c.initials = 'NO';
+
+    c.overview = {
+        kpi: {
+            activeOutages: 0,
+            alarms: 0,
+            dispatch: 0,
+            sla: 0,
+            impacts: 0,
+            drafts: 0
+        },
+        active: { cols: [], rows: [] },
+        recent: { cols: [], rows: [] },
+        sites: []
+    };
+
+    c.table = { cols: [], rows: [] };
+
+    c.alarmTab = 'alarms';
+    c.slaTab = 'sla';
+
+    c.communication = null;
+    c.outageOptions = [];
+    c.customers = [];
+    c.selectedCustomer = '';
+    c.customerView = null;
+
+    c.generating = false;
+    c.actionMessage = '';
+
+    // NOW ASSIST STATE
+    c.assistOpen = false;
+    c.assistConnected = false;
+    c.assistSending = false;
+    c.assistInput = '';
+    c.assistMessages = [];
+
+    c.assistPrompts = [
+        'Summarize the current network situation',
+        'Explain the active network outages',
+        'Help prepare a customer outage update'
+    ];
+
+    c.toggleAssist = function() {
+        c.assistOpen = !c.assistOpen;
+    };
+
+    c.closeAssist = function() {
+        c.assistOpen = false;
+    };
+
+    c.useAssistPrompt = function(prompt) {
+        c.assistInput = prompt;
+    };
+
+    c.generateForm = {
+        outage: '',
+        type: 'initial'
+    };
+
+    if (c.data && c.data.user) {
+        var parts = c.data.user.split(/\s+/);
+        c.initials = parts.length > 1 ?
+            (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase() :
+            parts[0].substring(0, 2).toUpperCase();
+    }
+
+    function request(action, extra) {
+        var payload = angular.extend(
+            { action: action },
+            extra || {}
+        );
+
+        return c.server.get(payload).then(function(response) {
+            var result = response.data && response.data.payload;
+
+            if (!result) {
+                throw new Error('The server returned an empty response.');
+            }
+
+            if (result.error) {
+                throw new Error(result.error);
+            }
+
+            return result;
+        });
+    }
+
+    function handleError(error) {
+        c.error = error && error.message ?
+            error.message :
+            'Unable to load the requested data.';
+    }
+
+    function updateTime() {
+        c.lastUpdated = new Date().toLocaleTimeString();
+    }
+
+    function setTable(result) {
+        c.table = result || { cols: [], rows: [] };
+    }
+
+    // CHAT SUBMISSION
+    c.sendAssist = function() {
+        var message = (c.assistInput || '').trim();
+
+        if (!message || c.assistSending) {
+            return;
+        }
+
+        c.assistMessages.push({
+            role: 'user',
+            text: message
+        });
+
+        c.assistInput = '';
+        c.assistSending = true;
+
+        return request('chat', {
+            message: message
+        }).then(function(result) {
+
+            // Only mark the skill connected after verified execution.
+            if (result.skillExecuted === true) {
+                c.assistConnected = true;
+            }
+
+            var reply = result.reply || result.message || '';
+
+            if (result.subject) {
+                reply += '\n\nSUBJECT: ' + result.subject;
+            }
+
+            if (result.message && result.subject) {
+                reply += '\n\nMESSAGE: ' + result.message;
+            }
+
+            if (result.internalReview) {
+                reply += '\n\nINTERNAL REVIEW: ' + result.internalReview;
+            }
+
+            c.assistMessages.push({
+                role: 'assistant',
+                text: reply || 'The server returned no response text.'
+            });
+
+        }).catch(function(error) {
+            c.assistMessages.push({
+                role: 'assistant',
+                text: error && error.message ?
+                    error.message :
+                    'Unable to contact the TOPS server.'
+            });
+        }).finally(function() {
+            c.assistSending = false;
+        });
+    };
+
+    c.pillClass = function(cell) {
+        if (!cell || !cell.p) return '';
+
+        var value = String(cell.t || '').toLowerCase();
+
+        if (
+            value.indexOf('critical') >= 0 ||
+            value.indexOf('breached') >= 0 ||
+            value.indexOf('failed') >= 0 ||
+            value.indexOf('outage') >= 0
+        ) {
+            return 'tops-pill tops-pill-danger';
+        }
+
+        if (
+            value.indexOf('major') >= 0 ||
+            value.indexOf('high') >= 0 ||
+            value.indexOf('investigating') >= 0 ||
+            value.indexOf('progress') >= 0
+        ) {
+            return 'tops-pill tops-pill-warning';
+        }
+
+        if (
+            value.indexOf('resolved') >= 0 ||
+            value.indexOf('completed') >= 0 ||
+            value.indexOf('restored') >= 0 ||
+            value.indexOf('met') >= 0 ||
+            value.indexOf('active') >= 0 ||
+            value.indexOf('approved') >= 0 ||
+            value.indexOf('sent') >= 0
+        ) {
+            return 'tops-pill tops-pill-success';
+        }
+
+        return 'tops-pill tops-pill-info';
+    };
+
+    c.loadOverview = function() {
+        c.loading = true;
+        c.error = '';
+
+        return request('overview').then(function(result) {
+            c.overview = result;
+            c.hasLoaded = true;
+            updateTime();
+        }).catch(handleError).finally(function() {
+            c.loading = false;
+        });
+    };
+
+    c.loadAlarmTab = function(tab) {
+        c.alarmTab = tab;
+        c.loading = true;
+        c.error = '';
+
+        return request('view', {
+            view: tab
+        }).then(function(result) {
+            setTable(result);
+            updateTime();
+        }).catch(handleError).finally(function() {
+            c.loading = false;
+        });
+    };
+
+    c.loadSlaTab = function(tab) {
+        c.slaTab = tab;
+        c.communication = null;
+        c.loading = true;
+        c.error = '';
+
+        var key = tab === 'sla' ? 'sla' : 'comm';
+
+        return request('view', {
+            view: key
+        }).then(function(result) {
+            setTable(result);
+
+            if (tab === 'comm') {
+                c.outageOptions = result.outages || [];
+            }
+
+            updateTime();
+        }).catch(handleError).finally(function() {
+            c.loading = false;
+        });
+    };
+
+    c.loadImpact = function() {
+        c.loading = true;
+        c.error = '';
+
+        return request('view', {
+            view: 'impacts'
+        }).then(function(result) {
+            setTable(result);
+            updateTime();
+        }).catch(handleError).finally(function() {
+            c.loading = false;
+        });
+    };
+
+    c.loadDispatch = function() {
+        c.loading = true;
+        c.error = '';
+
+        return request('view', {
+            view: 'dispatch'
+        }).then(function(result) {
+            setTable(result);
+            updateTime();
+        }).catch(handleError).finally(function() {
+            c.loading = false;
+        });
+    };
+
+    c.loadCustomers = function() {
+        c.loading = true;
+        c.error = '';
+
+        return request('customers').then(function(result) {
+            c.customers = result.customers || [];
+            updateTime();
+        }).catch(handleError).finally(function() {
+            c.loading = false;
+        });
+    };
+
+    c.loadCustomerView = function() {
+        if (!c.selectedCustomer) {
+            c.customerView = null;
+            return;
+        }
+
+        c.loading = true;
+        c.error = '';
+        c.customerView = null;
+
+        return request('customer_view', {
+            id: c.selectedCustomer
+        }).then(function(result) {
+            c.customerView = result;
+            updateTime();
+        }).catch(handleError).finally(function() {
+            c.loading = false;
+        });
+    };
+
+    c.openCommunication = function(id) {
+        c.loading = true;
+        c.error = '';
+        c.communication = null;
+
+        return request('detail', {
+            id: id
+        }).then(function(result) {
+            c.communication = result;
+        }).catch(handleError).finally(function() {
+            c.loading = false;
+        });
+    };
+
+    c.transition = function(id, operation) {
+        if (!id || !operation) return;
+
+        if (!window.confirm(
+            'Are you sure you want to ' + operation + ' this communication?'
+        )) {
+            return;
+        }
+
+        c.loading = true;
+        c.error = '';
+        c.actionMessage = '';
+
+        return request('transition', {
+            id: id,
+            op: operation
+        }).then(function(result) {
+            c.actionMessage = result.message || 'Communication updated.';
+            c.communication = null;
+            return c.loadSlaTab('comm');
+        }).catch(handleError).finally(function() {
+            c.loading = false;
+        });
+    };
+
+    c.generateCommunication = function() {
+        if (!c.generateForm.outage) {
+            c.actionMessage = 'Select an outage first.';
+            return;
+        }
+
+        c.generating = true;
+        c.error = '';
+        c.actionMessage = '';
+
+        return request('generate', {
+            outage: c.generateForm.outage,
+            type: c.generateForm.type
+        }).then(function(result) {
+            c.actionMessage = result.message || 'Generation request completed.';
+            return c.loadSlaTab('comm');
+        }).catch(handleError).finally(function() {
+            c.generating = false;
+        });
+    };
+
+    c.setView = function(view) {
+        var item = null;
+
+        for (var i = 0; i < c.navigation.length; i++) {
+            if (c.navigation[i].id === view) {
+                item = c.navigation[i];
+                break;
+            }
+        }
+
+        if (!item) return;
+
+        c.activeView = view;
+        c.pageTitle = item.label;
+        c.pageDescription = c.descriptions[view];
+        c.error = '';
+
+        if (view === 'overview') {
+            c.loadOverview();
+        } else if (view === 'alarms') {
+            c.loadAlarmTab('alarms');
+        } else if (view === 'impact') {
+            c.loadImpact();
+        } else if (view === 'dispatch') {
+            c.loadDispatch();
+        } else if (view === 'sla') {
+            c.loadSlaTab('sla');
+        } else if (view === 'customer') {
+            c.customerView = null;
+            c.selectedCustomer = '';
+            c.loadCustomers();
+        }
+    };
+
+    c.refresh = function() {
+        if (c.activeView === 'overview') {
+            return c.loadOverview();
+        }
+
+        if (c.activeView === 'alarms') {
+            return c.loadAlarmTab(c.alarmTab);
+        }
+
+        if (c.activeView === 'impact') {
+            return c.loadImpact();
+        }
+
+        if (c.activeView === 'dispatch') {
+            return c.loadDispatch();
+        }
+
+        if (c.activeView === 'sla') {
+            return c.loadSlaTab(c.slaTab);
+        }
+
+        if (c.activeView === 'customer') {
+            return c.selectedCustomer ?
+                c.loadCustomerView() :
+                c.loadCustomers();
+        }
+    };
+
+    // Initial page load
+    if (c.data && c.data.accessDenied) {
+        c.error = 'Access denied. You are not authorised to use TOPS Console.';
+    } else {
+        c.loadOverview();
+    }
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>
+/* =========================================================
+   TOPS CONSOLE - GLIDESOFT
+   ========================================================= */
+
+.tops-app {
+  --navy: #102b43;
+  --navy-deep: #0b2034;
+  --teal: #0d8990;
+  --teal-light: #e7f5f5;
+  --blue: #246eb5;
+  --text: #23384b;
+  --muted: #78899a;
+  --border: #e5ebf0;
+  --surface: #ffffff;
+  --canvas: #f3f6f9;
+  --green: #1c9b68;
+  --red: #d84d55;
+  --orange: #d78a2c;
+  display: flex;
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: "Source Sans Pro", Arial, sans-serif;
+  font-size: 13px;
+}
+
+/* SIDEBAR */
+
+.tops-sidebar {
+  width: 248px;
+  min-width: 248px;
+  display: flex;
+  flex-direction: column;
+  background: var(--navy-deep);
+  color: #fff;
+  min-height: 100vh;
+  transition: width .2s ease, min-width .2s ease;
+  z-index: 10;
+}
+
+.tops-brand {
+  min-height: 78px;
+  padding: 17px 16px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+}
+
+.tops-brand-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #0e8990;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.tops-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.tops-brand-text strong {
+  font-size: 13px;
+  letter-spacing: 1.2px;
+}
+
+.tops-brand-text span {
+  color: #8da9bc;
+  font-size: 8px;
+  letter-spacing: 1.1px;
+}
+
+.tops-collapse {
+  border: 0;
+  color: #a9c0d0;
+  background: transparent;
+  padding: 7px;
+}
+
+.tops-sidebar-label {
+  padding: 25px 20px 10px;
+  color: #7792a8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.tops-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 10px;
+}
+
+.tops-nav-item {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 6px;
+  text-align: left;
+  color: #b6c7d5;
+  background: transparent;
+  font-size: 12px;
+  transition: background .15s ease, color .15s ease;
+}
+
+.tops-nav-item i {
+  width: 17px;
+  text-align: center;
+  font-size: 15px;
+}
+
+.tops-nav-item:hover {
+  color: #fff;
+  background: rgba(255,255,255,.07);
+}
+
+.tops-nav-item.active {
+  color: #fff;
+  background: #0d6975;
+  font-weight: 700;
+}
+
+.tops-nav-indicator {
+  width: 5px;
+  height: 5px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #70e1d6;
+}
+
+.tops-sidebar-bottom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 17px 15px;
+  margin-top: auto;
+  border-top: 1px solid rgba(255,255,255,.09);
+}
+
+.tops-user-avatar {
+  width: 33px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #28506a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.tops-user-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tops-user-info strong {
+  overflow: hidden;
+  color: #fff;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tops-user-info span {
+  color: #8ca5b8;
+  font-size: 9px;
+}
+
+/* MAIN */
+
+.tops-main {
+  flex: 1;
+  min-width: 0;
+  padding: 0 28px 20px;
+}
+
+.tops-topbar {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tops-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.tops-breadcrumb i {
+  color: #b1bdc8;
+}
+
+.tops-breadcrumb strong {
+  color: var(--text);
+}
+
+.tops-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.tops-live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #658092;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .6px;
+}
+
+.tops-live-indicator span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(28,155,104,.12);
+}
+
+.tops-refresh-btn {
+  padding: 8px 12px;
+  border: 1px solid #dce5ec;
+  border-radius: 6px;
+  background: #fff;
+  color: #40596d;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tops-refresh-btn:hover {
+  border-color: #9fcbd0;
+  color: var(--teal);
+}
+
+.tops-refresh-btn:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+/* PAGE HEADING */
+
+.tops-page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 25px 0 20px;
+}
+
+.tops-eyebrow {
+  margin-bottom: 7px;
+  color: var(--teal);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.tops-page-heading h1 {
+  margin: 0;
+  color: #17334b;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.tops-page-heading p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.tops-updated {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: right;
+}
+
+.tops-updated span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.tops-updated strong {
+  color: #526c80;
+  font-size: 10px;
+}
+
+/* KPI */
+
+.tops-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 17px;
+}
+
+.tops-kpi-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 2px 7px rgba(24,51,74,.025);
+}
+
+.tops-kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #718496;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .65px;
+}
+
+.tops-kpi-top i {
+  color: #6b9aa7;
+  font-size: 15px;
+}
+
+.tops-kpi-number {
+  margin: 12px 0 7px;
+  color: #183a53;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.tops-kpi-foot {
+  color: #8a9aaa;
+  font-size: 9px;
+}
+
+/* PANELS */
+
+.tops-section-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(270px, 1fr);
+  gap: 15px;
+  margin-bottom: 16px;
+}
+
+.tops-panel {
+  min-width: 0;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 2px 7px rgba(24,51,74,.025);
+}
+
+.tops-panel-wide {
+  margin-bottom: 0;
+}
+
+.tops-panel-heading {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  border-bottom: 1px solid #edf1f4;
+}
+
+.tops-panel-heading h2 {
+  margin: 0;
+  color: #233f56;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.tops-panel-heading p {
+  margin: 5px 0 0;
+  color: #8998a7;
+  font-size: 10px;
+}
+
+.tops-panel-icon {
+  color: #6b9eaa;
+  font-size: 17px;
+}
+
+.tops-text-button {
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tops-text-button i {
+  margin-left: 4px;
+}
+
+.tops-outline-button {
+  padding: 9px 12px;
+  border: 1px solid #cbdde5;
+  border-radius: 5px;
+  background: #fff;
+  color: #2c7180;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tops-full-button {
+  width: calc(100% - 32px);
+  margin: 8px 16px 16px;
+}
+
+/* TABLES */
+
+.tops-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tops-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 10px;
+}
+
+.tops-table thead {
+  background: #f8fafb;
+}
+
+.tops-table th {
+  padding: 12px 13px;
+  border-bottom: 1px solid var(--border);
+  color: #74889a;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tops-table td {
+  padding: 12px 13px;
+  border-bottom: 1px solid #eef2f5;
+  color: #455e72;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tops-table tbody tr:hover {
+  background: #f9fbfc;
+}
+
+.tops-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tops-empty {
+  padding: 25px !important;
+  color: #98a6b2 !important;
+  text-align: center;
+  font-size: 10px;
+}
+
+/* PILLS */
+
+.tops-pill {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #edf2f6;
+  color: #607589;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.tops-pill-danger {
+  background: #fff0ef;
+  color: #c84949;
+}
+
+.tops-pill-warning {
+  background: #fff5e7;
+  color: #b77925;
+}
+
+.tops-pill-success {
+  background: #eaf7f0;
+  color: #21815b;
+}
+
+.tops-pill-info {
+  background: #eaf3fb;
+  color: #3275a9;
+}
+
+/* SITE LIST */
+
+.tops-site-list {
+  padding: 5px 16px 12px;
+}
+
+.tops-site-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 57px;
+  border-bottom: 1px solid #eff2f5;
+}
+
+.tops-site-row:last-child {
+  border-bottom: 0;
+}
+
+.tops-site-status {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.tops-site-status.is-up {
+  background: var(--green);
+}
+
+.tops-site-status.is-down {
+  background: var(--red);
+}
+
+.tops-site-details {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tops-site-details strong {
+  color: #3c566b;
+  font-size: 10px;
+}
+
+.tops-site-details span,
+.tops-site-details small {
+  color: #8998a7;
+  font-size: 9px;
+}
+
+.tops-status-text {
+  color: #6d8294;
+  font-size: 8px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.text-danger {
+  color: var(--red) !important;
+}
+
+.text-success {
+  color: var(--green) !important;
+}
+
+/* SUB NAV */
+
+.tops-subnav {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 15px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #fff;
+}
+
+.tops-subnav button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #718496;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tops-subnav button i {
+  margin-right: 6px;
+}
+
+.tops-subnav button.selected {
+  background: #eaf4f5;
+  color: #147b83;
+}
+
+/* SUMMARY CARDS */
+
+.tops-impact-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 15px;
+}
+
+.tops-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.tops-summary-card span {
+  color: #8293a2;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.tops-summary-card strong {
+  color: #1d405a;
+  font-size: 25px;
+}
+
+/* INFO / ALERT */
+
+.tops-info-banner,
+.tops-map-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 14px;
+  margin: 0 0 15px;
+  border: 1px solid #dcebf0;
+  border-radius: 6px;
+  background: #f1f8fa;
+  color: #54788a;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.tops-map-note {
+  margin: 0 16px 16px;
+  font-size: 9px;
+}
+
+.tops-info-banner i,
+.tops-map-note i {
+  margin-top: 2px;
+  color: #278a98;
+}
+
+.tops-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 15px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.tops-alert-error {
+  border: 1px solid #f1d0d0;
+  background: #fff6f5;
+  color: #a33d3d;
+}
+
+/* FORM */
+
+.tops-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  padding: 17px 18px 5px;
+}
+
+.tops-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tops-form-field label {
+  color: #536c80;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.tops-form-field select {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid #dce4eb;
+  border-radius: 5px;
+  background: #fff;
+  color: #40596d;
+  font-size: 11px;
+}
+
+.tops-customer-select {
+  max-width: 450px;
+  padding: 17px 18px;
+}
+
+.tops-action-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 15px 18px 18px;
+}
+
+.tops-primary-button,
+.tops-danger-button,
+.tops-mini-button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 5px;
+  background: #176eae;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.tops-primary-button:hover {
+  background: #105c96;
+}
+
+.tops-primary-button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.tops-danger-button {
+  background: #bd4a4a;
+}
+
+.tops-mini-button {
+  padding: 6px 10px;
+  background: #eaf3fa;
+  color: #2b6d9e;
+}
+
+.tops-inline-message {
+  color: #54788a;
+  font-size: 10px;
+}
+
+/* COMMUNICATION DETAIL */
+
+.tops-detail-panel {
+  margin-top: 15px;
+}
+
+.tops-communication-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 13px 18px;
+  color: #6e8294;
+  font-size: 10px;
+}
+
+.tops-communication-meta strong {
+  color: #3e586d;
+}
+
+.tops-message-box {
+  margin: 0 18px 14px;
+  padding: 16px;
+  border: 1px solid #e5ebf0;
+  border-radius: 6px;
+  background: #fafcfd;
+  color: #526b7e;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.tops-message-subject {
+  margin-bottom: 9px;
+  color: #28475e;
+  font-weight: 800;
+}
+
+.tops-message-box p,
+.tops-review-box p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.tops-review-box {
+  margin: 0 18px 10px;
+  padding: 12px;
+  border-left: 3px solid #d99a43;
+  background: #fff8ed;
+  color: #89652e;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.tops-review-box strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.tops-icon-button {
+  border: 0;
+  background: transparent;
+  color: #8193a2;
+  font-size: 15px;
+}
+
+/* CUSTOMER CARE */
+
+.tops-customer-outage {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  border-bottom: 1px solid #edf1f4;
+}
+
+.tops-customer-outage &gt; div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tops-customer-outage strong {
+  color: #31516a;
+  font-size: 10px;
+}
+
+.tops-customer-outage span,
+.tops-customer-outage small {
+  color: #7b8e9e;
+  font-size: 9px;
+}
+
+.tops-customer-message {
+  padding: 13px 16px;
+  border-bottom: 1px solid #edf1f4;
+}
+
+.tops-customer-message strong {
+  display: block;
+  color: #31516a;
+  font-size: 10px;
+}
+
+.tops-customer-message small {
+  display: block;
+  margin: 5px 0;
+  color: #8998a7;
+  font-size: 9px;
+}
+
+.tops-customer-message p {
+  margin: 0;
+  color: #62788b;
+  font-size: 10px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+/* LOADING / FOOTER */
+
+.tops-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  margin-bottom: 15px;
+  border: 1px solid #dcebf0;
+  border-radius: 7px;
+  background: #f1f8fa;
+  color: #54788a;
+  font-size: 11px;
+}
+
+.tops-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #c9e2e6;
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: tops-spin .8s linear infinite;
+}
+
+@keyframes tops-spin {
+  to { transform: rotate(360deg); }
+}
+
+.tops-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 0 8px;
+  color: #96a4b0;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .7px;
+}
+
+/* COLLAPSED SIDEBAR */
+
+.tops-sidebar-collapsed .tops-sidebar {
+  width: 70px;
+  min-width: 70px;
+}
+
+.tops-sidebar-collapsed .tops-brand {
+  justify-content: center;
+  padding: 15px 8px;
+}
+
+.tops-sidebar-collapsed .tops-brand-text,
+.tops-sidebar-collapsed .tops-collapse,
+.tops-sidebar-collapsed .tops-sidebar-label,
+.tops-sidebar-collapsed .tops-nav-item span,
+.tops-sidebar-collapsed .tops-user-info {
+  display: none;
+}
+
+.tops-sidebar-collapsed .tops-nav {
+  padding: 0 9px;
+}
+
+.tops-sidebar-collapsed .tops-nav-item {
+  justify-content: center;
+  padding: 0;
+}
+
+.tops-sidebar-collapsed .tops-nav-item i {
+  font-size: 17px;
+}
+
+.tops-sidebar-collapsed .tops-sidebar-bottom {
+  justify-content: center;
+  padding: 15px 5px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+  .tops-main {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .tops-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tops-section-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .tops-sidebar {
+    width: 65px;
+    min-width: 65px;
+  }
+
+  .tops-brand {
+    justify-content: center;
+    padding: 12px 6px;
+  }
+
+  .tops-brand-text,
+  .tops-collapse,
+  .tops-sidebar-label,
+  .tops-nav-item span,
+  .tops-user-info {
+    display: none;
+  }
+
+  .tops-nav {
+    padding: 0 7px;
+  }
+
+  .tops-nav-item {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .tops-main {
+    padding: 0 12px 15px;
+  }
+
+  .tops-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tops-kpi-grid {
+    gap: 8px;
+  }
+
+  .tops-kpi-card {
+    padding: 12px;
+  }
+
+  .tops-kpi-number {
+    font-size: 25px;
+  }
+
+  .tops-impact-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .tops-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tops-topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 12px 0;
+  }
+}
+
+
+
+/* =========================================================
+   NOW ASSIST - TOPS CONSOLE
+   ========================================================= */
+
+.tops-assist-launcher {
+  position: fixed;
+  right: 28px;
+  bottom: 25px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 19px;
+  border: 0;
+  border-radius: 30px;
+  background: #116f78;
+  color: #fff;
+  box-shadow: 0 5px 22px rgba(13, 70, 80, .28);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease;
+}
+
+.tops-assist-launcher:hover {
+  background: #0b5964;
+  transform: translateY(-2px);
+}
+
+.tops-assist-launcher &gt; i {
+  font-size: 16px;
+}
+
+.tops-assist-sparkle {
+  color: #a9eee6;
+  font-size: 17px;
+}
+
+.tops-assist-panel {
+  position: fixed;
+  right: 26px;
+  bottom: 25px;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  width: 390px;
+  max-width: calc(100vw - 30px);
+  height: 570px;
+  max-height: calc(100vh - 50px);
+  overflow: hidden;
+  border: 1px solid #dce6eb;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 12px 45px rgba(17, 43, 63, .2);
+}
+
+.tops-assist-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px;
+  background: #102b43;
+  color: #fff;
+}
+
+.tops-assist-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.tops-assist-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #0d8990;
+  font-size: 16px;
+}
+
+.tops-assist-brand &gt; div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tops-assist-brand strong {
+  font-size: 14px;
+}
+
+.tops-assist-brand span {
+  color: #a8bdcb;
+  font-size: 8px;
+  letter-spacing: .7px;
+}
+
+.tops-assist-close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #d4e1e9;
+  font-size: 15px;
+}
+
+.tops-assist-close:hover {
+  background: rgba(255,255,255,.12);
+  color: #fff;
+}
+
+.tops-assist-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 17px;
+  border-bottom: 1px solid #edf1f4;
+  color: #8293a2;
+  font-size: 9px;
+}
+
+.tops-assist-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d78a2c;
+}
+
+.tops-assist-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 17px;
+}
+
+.tops-assist-welcome {
+  padding: 10px 4px 18px;
+  text-align: center;
+}
+
+.tops-assist-welcome-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+  border-radius: 13px;
+  background: #e8f5f5;
+  color: #147b83;
+  font-size: 19px;
+}
+
+.tops-assist-welcome h3 {
+  margin: 0 0 7px;
+  color: #193b53;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.tops-assist-welcome p {
+  max-width: 290px;
+  margin: 0 auto;
+  color: #8293a2;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.tops-assist-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.tops-assist-suggestions &gt; span {
+  margin-bottom: 2px;
+  color: #8b9ba8;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .8px;
+}
+
+.tops-assist-suggestions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid #e1eaf0;
+  border-radius: 7px;
+  background: #fff;
+  color: #456276;
+  text-align: left;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.tops-assist-suggestions button:hover {
+  border-color: #8fc5c8;
+  background: #f3f9f9;
+  color: #147b83;
+}
+
+.tops-assist-suggestions button i {
+  color: #7da5ae;
+  font-size: 9px;
+}
+
+.tops-assist-message {
+  margin: 13px 0;
+}
+
+.tops-assist-message-label {
+  margin-bottom: 5px;
+  color: #8495a3;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .6px;
+}
+
+.tops-assist-message-content {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f1f5f8;
+  color: #405a6e;
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.tops-assist-user .tops-assist-message-content {
+  background: #eaf5f5;
+  color: #205b63;
+}
+
+.tops-assist-user .tops-assist-message-label {
+  text-align: right;
+}
+
+.tops-assist-composer {
+  padding: 12px 14px;
+  border-top: 1px solid #e8edf1;
+  background: #fff;
+}
+
+.tops-assist-composer textarea {
+  width: 100%;
+  resize: none;
+  padding: 10px;
+  border: 1px solid #dce5eb;
+  border-radius: 7px;
+  outline: none;
+  color: #344e62;
+  font-size: 11px;
+}
+
+.tops-assist-composer textarea:focus {
+  border-color: #6daeb3;
+  box-shadow: 0 0 0 2px rgba(13,137,144,.08);
+}
+
+.tops-assist-composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.tops-assist-composer-footer span {
+  color: #91a0ac;
+  font-size: 8px;
+}
+
+.tops-assist-composer-footer button {
+  width: 31px;
+  height: 31px;
+  border: 0;
+  border-radius: 7px;
+  background: #dce7eb;
+  color: #879aa5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .tops-assist-launcher {
+    right: 15px;
+    bottom: 15px;
+  }
+
+  .tops-assist-panel {
+    right: 10px;
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    height: min(570px, calc(100vh - 20px));
+    max-height: calc(100vh - 20px);
+  }
+}
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>tops_console</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>TOPS Console</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[
+(function() {
+
+    /* =========================================================
+       TOPS CONSOLE - SERVER CONFIGURATION
+       GlideSoft / Telecom Operations
+       ========================================================= */
+
+    var T = {
+        site: 'x_snc_telecom_op_0_network_site',
+        element: 'x_snc_telecom_op_0_network_element',
+        customer: 'x_snc_telecom_op_0_enterprise_customer',
+        circuit: 'x_snc_telecom_op_0_network_circuit',
+        outage: 'x_snc_telecom_op_0_network_outage',
+        alarm: 'x_snc_telecom_op_0_network_alarm',
+        impact: 'x_snc_telecom_op_0_outage_impact',
+        dispatch: 'x_snc_telecom_op_0_network_dispatch_task',
+        sla: 'x_snc_telecom_op_0_network_sla_tracker',
+        comm: 'x_snc_telecom_op_0_network_customer_communication'
+    };
+
+    var ACTIVE_OUTAGES =
+        'statusINnew,investigating,dispatched,restoring';
+
+    var COMM_TYPES = [
+        'initial',
+        'etr_update',
+        'restoration',
+        'final'
+    ];
+
+    var VIEWS = {
+
+        alarms: {
+            table: T.alarm,
+            order: 'received_time',
+            desc: true,
+            cols: [
+                ['Alarm ID', 'alarm_id'],
+                ['Site', 'site'],
+                ['Network Element', 'network_element'],
+                ['Alarm Type', 'alarm_type'],
+                ['Severity', 'severity', true],
+                ['Processing Status', 'processing_status', true],
+                ['Received', 'received_time'],
+                ['Related Outage', 'related_outage']
+            ]
+        },
+
+        outages: {
+            table: T.outage,
+            order: 'start_time',
+            desc: true,
+            cols: [
+                ['Outage ID', 'outage_id'],
+                ['Description', 'short_description'],
+                ['Site', 'site'],
+                ['Priority', 'priority', true],
+                ['Status', 'status', true],
+                ['Started', 'start_time'],
+                ['Estimated Restoration', 'estimated_restoration'],
+                ['Incident', 'incident']
+            ]
+        },
+
+        impacts: {
+            table: T.impact,
+            order: 'impact_detected_at',
+            desc: true,
+            cols: [
+                ['Impact ID', 'impact_id'],
+                ['Outage', 'outage'],
+                ['Customer', 'customer'],
+                ['Circuit', 'circuit'],
+                ['Impact Status', 'impact_status', true],
+                ['Detected At', 'impact_detected_at']
+            ]
+        },
+
+        dispatch: {
+            table: T.dispatch,
+            order: 'assignment_time',
+            desc: true,
+            cols: [
+                ['Task ID', 'dispatch_task_id'],
+                ['Related Outage', 'related_outage'],
+                ['Assigned Engineer', 'assigned_engineer'],
+                ['Priority', 'priority', true],
+                ['Location', 'location'],
+                ['Task Description', 'task_description'],
+                ['Work Status', 'work_status', true],
+                ['Assignment Time', 'assignment_time']
+            ]
+        },
+
+        sla: {
+            table: T.sla,
+            order: 'sys_created_on',
+            desc: true,
+            cols: [
+                ['Outage', 'outage'],
+                ['Customer', 'customer'],
+                ['Outage Impact', 'outage_impact'],
+                ['Response Target Hours', 'response_target_hours'],
+                ['Response Start', 'response_start'],
+                ['Response Due', 'response_due'],
+                ['Response Met At', 'response_met_at'],
+                ['Response Status', 'response_status', true],
+                ['Resolution Start', 'resolution_start'],
+                ['Resolution Due', 'resolution_due'],
+                ['Resolution Met At', 'resolution_met_at'],
+                ['Resolution Status', 'resolution_status', true]
+            ]
+        },
+
+        comm: {
+            table: T.comm,
+            order: 'generated_at',
+            desc: true,
+            cols: [
+                ['Communication ID', 'communication_id'],
+                ['Customer', 'customer'],
+                ['Outage', 'outage'],
+                ['Type', 'communication_type', true],
+                ['Channel', 'channel'],
+                ['Subject', 'subject'],
+                ['Status', 'status', true],
+                ['AI Generated', 'ai_generated'],
+                ['Generated At', 'generated_at'],
+                ['Approved By', 'approved_by']
+            ]
+        }
+    };
+
+    /* =========================================================
+       ACCESS CONTROL
+       ========================================================= */
+
+    function isStaff() {
+        return gs.hasRole('admin') ||
+               gs.hasRole('x_snc_telecom_op_0.admin') ||
+               gs.hasRole('x_snc_telecom_op_0.user');
+    }
+
+    function canApprove() {
+        return gs.hasRole('admin') ||
+               gs.hasRole('x_snc_telecom_op_0.admin');
+    }
+
+    /* =========================================================
+       GENERAL HELPERS
+       ========================================================= */
+
+    function tableOk(name) {
+        try {
+            var gr = new GlideRecordSecure(name);
+            return gr.isValid();
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function fieldValue(gr, field) {
+        if (!gr.isValidField(field)) return '';
+
+        try {
+            return gr.getValue(field) || '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function displayValue(gr, field) {
+        if (!gr.isValidField(field)) return '';
+
+        try {
+            var element = gr.getElement(field);
+            if (!element) return '';
+
+            return element.getDisplayValue() || '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function setIfValid(gr, field, value) {
+        if (gr.isValidField(field)) {
+            gr.setValue(field, value);
+        }
+    }
+
+    function secureCount(table, query) {
+        if (!tableOk(table)) return 0;
+
+        var gr = new GlideRecordSecure(table);
+
+        if (query) {
+            gr.addEncodedQuery(query);
+        }
+
+        gr.setLimit(10000);
+        gr.query();
+
+        var total = 0;
+
+        while (gr.next()) {
+            total++;
+        }
+
+        return total;
+    }
+
+    function emptyView(key, message) {
+        return {
+            key: key,
+            cols: [],
+            rows: [],
+            error: message || ''
+        };
+    }
+
+    /* =========================================================
+       ROLE AND DATA HELPERS
+       ========================================================= */
+
+    function listView(key, query, limit) {
+
+        var config = VIEWS[key];
+
+        if (!config) {
+            return emptyView(key, 'Unknown view.');
+        }
+
+        if (!tableOk(config.table)) {
+            return emptyView(key, 'Table unavailable: ' + config.table);
+        }
+
+        var gr = new GlideRecordSecure(config.table);
+
+        if (query) {
+            gr.addEncodedQuery(query);
+        }
+
+        if (gr.isValidField(config.order)) {
+            if (config.desc) {
+                gr.orderByDesc(config.order);
+            } else {
+                gr.orderBy(config.order);
+            }
+        }
+
+        gr.setLimit(limit || 50);
+        gr.query();
+
+        var validColumns = [];
+
+        for (var i = 0; i < config.cols.length; i++) {
+            if (gr.isValidField(config.cols[i][1])) {
+                validColumns.push(config.cols[i]);
+            }
+        }
+
+        var result = {
+            key: key,
+            cols: [],
+            rows: [],
+            error: ''
+        };
+
+        for (var c = 0; c < validColumns.length; c++) {
+            result.cols.push(validColumns[c][0]);
+        }
+
+        while (gr.next()) {
+
+            var cells = [];
+
+            for (var j = 0; j < validColumns.length; j++) {
+
+                var field = validColumns[j][1];
+
+                cells.push({
+                    t: displayValue(gr, field),
+                    p: !!validColumns[j][2]
+                });
+            }
+
+            result.rows.push({
+                id: gr.getUniqueValue(),
+                cells: cells
+            });
+        }
+
+        return result;
+    }
+
+    /* =========================================================
+       SITE SUMMARY
+       ========================================================= */
+
+    function getSites() {
+
+        var result = [];
+
+        if (!tableOk(T.site)) {
+            return result;
+        }
+
+        var activeSites = {};
+
+        var outage = new GlideRecordSecure(T.outage);
+        outage.addEncodedQuery(ACTIVE_OUTAGES);
+        outage.setLimit(500);
+        outage.query();
+
+        while (outage.next()) {
+            var siteId = fieldValue(outage, 'site');
+
+            if (siteId) {
+                activeSites[siteId] = true;
+            }
+        }
+
+        var site = new GlideRecordSecure(T.site);
+        site.orderBy('site_name');
+        site.setLimit(200);
+        site.query();
+
+        while (site.next()) {
+
+            var lat = parseFloat(fieldValue(site, 'latitude'));
+            var lon = parseFloat(fieldValue(site, 'longitude'));
+
+            /*
+             * These network sites are in Tamil Nadu, India.
+             * Exclude clearly inconsistent or reversed coordinates.
+             */
+            var validIndiaCoordinates =
+                !isNaN(lat) &&
+                !isNaN(lon) &&
+                lat >= 6 && lat <= 38 &&
+                lon >= 68 && lon <= 98;
+
+            result.push({
+                id: site.getUniqueValue(),
+                name: displayValue(site, 'site_name') ||
+                      displayValue(site, 'site_id'),
+                region: displayValue(site, 'region'),
+                operationalStatus: displayValue(site, 'operational_status'),
+                latitude: validIndiaCoordinates ? lat : '',
+                longitude: validIndiaCoordinates ? lon : '',
+                coordinatesValid: validIndiaCoordinates,
+                down: !!activeSites[site.getUniqueValue()]
+            });
+        }
+
+        return result;
+    }
+
+    /* =========================================================
+       NOC OPERATIONS OVERVIEW
+       ========================================================= */
+
+    function overview() {
+
+        return {
+            kpi: {
+                activeOutages: secureCount(T.outage, ACTIVE_OUTAGES),
+                alarms: secureCount(T.alarm, ''),
+                dispatch: secureCount(T.dispatch, ''),
+                sla: secureCount(T.sla, ''),
+                impacts: secureCount(T.impact, ''),
+                drafts: secureCount(T.comm, 'status=draft')
+            },
+
+            active: listView(
+                'outages',
+                ACTIVE_OUTAGES,
+                8
+            ),
+
+            recent: listView(
+                'alarms',
+                '',
+                8
+            ),
+
+            sites: getSites()
+        };
+    }
+
+    /* =========================================================
+       CUSTOMER OPTIONS
+       ========================================================= */
+
+    function getCustomers() {
+
+        var result = [];
+
+        if (!tableOk(T.customer)) {
+            return { customers: result };
+        }
+
+        var gr = new GlideRecordSecure(T.customer);
+        gr.orderBy('customer_name');
+        gr.setLimit(100);
+        gr.query();
+
+        while (gr.next()) {
+
+            result.push({
+                id: gr.getUniqueValue(),
+                name: displayValue(gr, 'customer_name'),
+                customerId: fieldValue(gr, 'customer_id')
+            });
+        }
+
+        return {
+            customers: result
+        };
+    }
+
+    /* =========================================================
+       CUSTOMER CARE PREVIEW
+       Internal staff-only preview.
+       ========================================================= */
+
+    function customerView(customerId) {
+
+        var result = {
+            outages: [],
+            messages: []
+        };
+
+        if (!customerId) {
+            return result;
+        }
+
+        // Verify customer exists and is readable.
+        var customer = new GlideRecordSecure(T.customer);
+
+        if (!customer.get(customerId)) {
+            return { error: 'Customer not found or not accessible.' };
+        }
+
+        var outageIds = [];
+        var seen = {};
+
+        var impact = new GlideRecordSecure(T.impact);
+        impact.addQuery('customer', customerId);
+        impact.setLimit(200);
+        impact.query();
+
+        while (impact.next()) {
+
+            var outageId = fieldValue(impact, 'outage');
+
+            if (outageId && !seen[outageId]) {
+                seen[outageId] = true;
+                outageIds.push(outageId);
+            }
+        }
+
+        if (outageIds.length) {
+
+            var outage = new GlideRecordSecure(T.outage);
+            outage.addQuery('sys_id', 'IN', outageIds.join(','));
+            outage.orderByDesc('start_time');
+            outage.setLimit(100);
+            outage.query();
+
+            while (outage.next()) {
+
+                result.outages.push({
+                    id: displayValue(outage, 'outage_id'),
+                    description: displayValue(outage, 'short_description'),
+                    status: displayValue(outage, 'status'),
+                    started: displayValue(outage, 'start_time'),
+                    etr: displayValue(outage, 'estimated_restoration')
+                });
+            }
+        }
+
+        var comm = new GlideRecordSecure(T.comm);
+        comm.addQuery('customer', customerId);
+        comm.addQuery('status', 'sent');
+        comm.orderByDesc('generated_at');
+        comm.setLimit(50);
+        comm.query();
+
+        while (comm.next()) {
+
+            result.messages.push({
+                subject: fieldValue(comm, 'subject'),
+                message: fieldValue(comm, 'message'),
+                type: displayValue(comm, 'communication_type'),
+                when: displayValue(comm, 'sent_at') ||
+                      displayValue(comm, 'generated_at')
+            });
+        }
+
+        return result;
+    }
+
+    /* =========================================================
+       COMMUNICATION DETAIL
+       ========================================================= */
+
+    function communicationDetail(id) {
+
+        if (!id) {
+            return { error: 'Communication ID is required.' };
+        }
+
+        var gr = new GlideRecordSecure(T.comm);
+
+        if (!gr.get(id)) {
+            return { error: 'Communication not found or not accessible.' };
+        }
+
+        var internalReview = '';
+
+        if (
+            gr.isValidField('internal_review') &&
+            gr.getElement('internal_review').canRead()
+        ) {
+            internalReview = fieldValue(gr, 'internal_review');
+        }
+
+        return {
+            id: gr.getUniqueValue(),
+            commId: displayValue(gr, 'communication_id'),
+            customer: displayValue(gr, 'customer'),
+            outage: displayValue(gr, 'outage'),
+            type: displayValue(gr, 'communication_type'),
+            channel: displayValue(gr, 'channel'),
+            status: fieldValue(gr, 'status'),
+            statusLabel: displayValue(gr, 'status'),
+            subject: fieldValue(gr, 'subject'),
+            message: fieldValue(gr, 'message'),
+            internalReview: internalReview,
+            approvedBy: displayValue(gr, 'approved_by'),
+            generatedAt: displayValue(gr, 'generated_at')
+        };
+    }
+
+	
+	
+/* =========================================================
+   TOPS CHAT HANDLER
+   ========================================================= */
+
+function chatAction(message) {
+
+    if (!isStaff()) {
+        return {
+            ok: false,
+            message: 'You are not authorised to use TOPS Assistant.'
+        };
+    }
+
+    message = (message || '').toString().trim();
+
+    if (!message) {
+        return {
+            ok: false,
+            message: 'Please enter a question.'
+        };
+    }
+
+    var lower = message.toLowerCase();
+
+    // 1. Live network summary
+    if (
+        lower.indexOf('summarize') >= 0 ||
+        lower.indexOf('summary') >= 0 ||
+        lower.indexOf('network situation') >= 0
+    ) {
+        var result = overview();
+
+        return {
+            ok: true,
+            skillExecuted: false,
+            reply:
+                'Current network situation:\n' +
+                'Active outages: ' + result.kpi.activeOutages + '\n' +
+                'Alarms: ' + result.kpi.alarms + '\n' +
+                'Customer impacts: ' + result.kpi.impacts + '\n' +
+                'Dispatch tasks: ' + result.kpi.dispatch + '\n' +
+                'SLA trackers: ' + result.kpi.sla + '\n' +
+                'Communication drafts: ' + result.kpi.drafts
+        };
+    }
+
+    // 2. Active outage information
+    if (
+        lower.indexOf('active outage') >= 0 ||
+        lower.indexOf('outages') >= 0
+    ) {
+        var outages = listView(
+            'outages',
+            ACTIVE_OUTAGES,
+            20
+        );
+
+        var lines = [];
+
+        for (var i = 0; i < outages.rows.length; i++) {
+            var cells = outages.rows[i].cells;
+
+            lines.push(
+                'Outage: ' + (cells[0] ? cells[0].t : '') +
+                ' | Description: ' + (cells[1] ? cells[1].t : '') +
+                ' | Status: ' + (cells[4] ? cells[4].t : '')
+            );
+        }
+
+        return {
+            ok: true,
+            skillExecuted: false,
+            reply: lines.length ?
+                lines.join('\n') :
+                'No active outages were found.'
+        };
+    }
+
+    // 3. Customer outage communication
+    if (
+        lower.indexOf('customer outage update') >= 0 ||
+        lower.indexOf('generate a customer update') >= 0 ||
+        lower.indexOf('generate customer update') >= 0
+    ) {
+
+        return {
+            ok: false,
+            skillExecuted: false,
+            message:
+                'Customer update generation requires the verified ' +
+                'side-effect-free Now Assist method. It has not yet ' +
+                'been connected. No communication draft was created.'
+        };
+    }
+
+    // 4. Unsupported request
+    return {
+        ok: true,
+        skillExecuted: false,
+        reply:
+            'I can currently answer questions about the live network ' +
+            'summary and active network outages. Customer update ' +
+            'generation requires the Now Assist skill connection.'
+    };
+}
+
+    /* =========================================================
+       COMMUNICATION GENERATION
+       ========================================================= */
+
+    function generateCommunication(outageId, type) {
+
+        if (!isStaff()) {
+            return {
+                ok: false,
+                message: 'You are not authorised to generate communications.'
+            };
+        }
+
+        if (!outageId) {
+            return {
+                ok: false,
+                message: 'Select an outage first.'
+            };
+        }
+
+        if (COMM_TYPES.indexOf(type) < 0) {
+            return {
+                ok: false,
+                message: 'Invalid communication type.'
+            };
+        }
+
+        var outage = new GlideRecordSecure(T.outage);
+
+        if (!outage.get(outageId)) {
+            return {
+                ok: false,
+                message: 'Outage not found or not accessible.'
+            };
+        }
+
+        try {
+
+            var util = new TelecomCommunicationUtil();
+            var response = util.generateForOutage(outageId, type);
+
+            if (!response) {
+                return {
+                    ok: false,
+                    message: 'The communication utility returned no response.'
+                };
+            }
+
+            var success =
+                response.success === true ||
+                response.ok === true;
+
+            return {
+                ok: success,
+                message: response.message ||
+                    (success ? 'Communication generation completed.' : 'Communication generation did not report success.')
+            };
+
+        } catch (e) {
+
+            gs.error('[TOPS] Communication generation failed: ' + e.message);
+
+            return {
+                ok: false,
+                message: 'Generation failed. Check the application logs.'
+            };
+        }
+    }
+
+    /* =========================================================
+       COMMUNICATION STATUS TRANSITIONS
+       ========================================================= */
+
+    function transitionCommunication(id, operation) {
+
+        if (!canApprove()) {
+            return {
+                ok: false,
+                message: 'Only application administrators can change communication status.'
+            };
+        }
+
+        if (!id) {
+            return {
+                ok: false,
+                message: 'Communication ID is required.'
+            };
+        }
+
+        var gr = new GlideRecordSecure(T.comm);
+
+        if (!gr.get(id)) {
+            return {
+                ok: false,
+                message: 'Communication not found.'
+            };
+        }
+
+        if (!gr.canWrite()) {
+            return {
+                ok: false,
+                message: 'You do not have permission to update this communication.'
+            };
+        }
+
+        if (!gr.getElement('status').canWrite()) {
+            return {
+                ok: false,
+                message: 'You do not have permission to change communication status.'
+            };
+        }
+
+        var currentStatus = fieldValue(gr, 'status');
+        var now = new GlideDateTime();
+
+        if (operation === 'approve') {
+
+            if (currentStatus !== 'draft') {
+                return {
+                    ok: false,
+                    message: 'Only draft communications can be approved.'
+                };
+            }
+
+            gr.setValue('status', 'approved');
+            setIfValid(gr, 'approved_by', gs.getUserID());
+            setIfValid(gr, 'approved_at', now);
+
+        } else if (operation === 'sent') {
+
+            if (currentStatus !== 'approved') {
+                return {
+                    ok: false,
+                    message: 'Approve the communication before marking it sent.'
+                };
+            }
+
+            gr.setValue('status', 'sent');
+            setIfValid(gr, 'sent_by', gs.getUserID());
+            setIfValid(gr, 'sent_at', now);
+
+        } else if (operation === 'cancel') {
+
+            if (
+                currentStatus === 'sent' ||
+                currentStatus === 'cancelled'
+            ) {
+                return {
+                    ok: false,
+                    message: 'This communication can no longer be cancelled.'
+                };
+            }
+
+            gr.setValue('status', 'cancelled');
+
+        } else {
+
+            return {
+                ok: false,
+                message: 'Unknown communication action.'
+            };
+        }
+
+        var updatedId = gr.update();
+
+        if (!updatedId) {
+            return {
+                ok: false,
+                message: 'The communication record could not be updated.'
+            };
+        }
+
+        return {
+            ok: true,
+            message: operation === 'approve' ? 'Communication approved.' : operation === 'sent' ? 'Communication marked as sent. No email or SMS was sent by this action.' : 'Communication cancelled.'
+        };
+    }
+
+    /* =========================================================
+       ENTRY POINT
+       ========================================================= */
+
+    data.user = gs.getUserDisplayName();
+    data.isStaff = isStaff();
+    data.canApprove = canApprove();
+
+    data.accessDenied = !data.isStaff;
+
+    // No operational data is returned to unauthorised users.
+    if (!data.isStaff) {
+        return;
+    }
+
+    if (!input || !input.action) {
+        return;
+    }
+
+    var payload = {};
+
+    try {
+
+        switch (input.action) {
+						
+						
+case 'chat':
+    payload = chatAction(input.message);
+    break;
+
+
+            case 'overview':
+                payload = overview();
+                break;
+
+            case 'view':
+
+                if (!VIEWS[input.view]) {
+                    payload = {
+                        error: 'Unknown data view.'
+                    };
+                    break;
+                }
+
+                payload = listView(input.view, '', 100);
+
+                if (input.view === 'comm') {
+                    payload.outages = [];
+
+                    var outage = new GlideRecordSecure(T.outage);
+                    outage.orderByDesc('sys_created_on');
+                    outage.setLimit(50);
+                    outage.query();
+
+                    while (outage.next()) {
+                        payload.outages.push({
+                            id: outage.getUniqueValue(),
+                            label:
+                                displayValue(outage, 'outage_id') +
+                                ' - ' +
+                                displayValue(outage, 'short_description') +
+                                ' (' +
+                                displayValue(outage, 'status') +
+                                ')'
+                        });
+                    }
+                }
+
+                break;
+
+            case 'detail':
+                payload = communicationDetail(input.id);
+                break;
+
+            case 'customers':
+                payload = getCustomers();
+                break;
+
+            case 'customer_view':
+                payload = customerView(input.id);
+                break;
+
+            case 'generate':
+                payload = generateCommunication(
+                    input.outage,
+                    input.type
+                );
+                break;
+
+            case 'transition':
+                payload = transitionCommunication(
+                    input.id,
+                    input.op
+                );
+                break;
+
+            default:
+                payload = {
+                    error: 'Unknown TOPS Console action.'
+                };
+        }
+
+    } catch (e) {
+
+        gs.error(
+            '[TOPS] Action ' +
+            input.action +
+            ' failed: ' +
+            e.message
+        );
+
+        payload = {
+            error: 'The requested operation failed. Check the ServiceNow application logs.'
+        };
+    }
+
+    data.payload = payload;
+
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 19:34:11</sys_created_on>
+        <sys_id>e191ca87d90553107f4489e357518516</sys_id>
+        <sys_mod_count>12</sys_mod_count>
+        <sys_name>TOPS Console</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sp_widget_e191ca87d90553107f4489e357518516</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-14 16:50:41</sys_updated_on>
+        <template><![CDATA[
+<div class="tops-app" ng-class="{'tops-sidebar-collapsed': c.sidebarCollapsed}">
+
+  <!-- SIDEBAR -->
+  <aside class="tops-sidebar">
+
+    <div class="tops-brand">
+      <div class="tops-brand-mark">G</div>
+      <div class="tops-brand-text">
+        <strong>GLIDESOFT</strong>
+        <span>TELECOM OPERATIONS</span>
+      </div>
+      <button class="tops-collapse"
+              ng-click="c.sidebarCollapsed = !c.sidebarCollapsed"
+              aria-label="Toggle sidebar">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+
+    <div class="tops-sidebar-label">OPERATIONS</div>
+
+    <nav class="tops-nav">
+      <button ng-repeat="item in c.navigation track by item.id"
+              ng-click="c.setView(item.id)"
+              ng-class="{'active': c.activeView === item.id}"
+              class="tops-nav-item">
+        <i class="fa {{item.icon}}"></i>
+        <span>{{item.label}}</span>
+        <span class="tops-nav-indicator"
+              ng-if="c.activeView === item.id"></span>
+      </button>
+    </nav>
+
+    <div class="tops-sidebar-bottom">
+      <div class="tops-user-avatar">
+        {{c.initials}}
+      </div>
+      <div class="tops-user-info">
+        <strong>{{c.data.user || 'NOC User'}}</strong>
+        <span>NOC Operations</span>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="tops-main">
+
+    <!-- TOP BAR -->
+    <header class="tops-topbar">
+      <div class="tops-breadcrumb">
+        <span>Telecom Operations</span>
+        <i class="fa fa-angle-right"></i>
+        <strong>{{c.pageTitle}}</strong>
+      </div>
+
+      <div class="tops-topbar-actions">
+        <span class="tops-live-indicator">
+          <span></span> INTERNAL CONSOLE
+        </span>
+
+        <button class="tops-refresh-btn"
+                ng-click="c.refresh()"
+                ng-disabled="c.loading">
+          <i class="fa fa-refresh"
+             ng-class="{'fa-spin': c.loading}"></i>
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- PAGE HEADING -->
+    <section class="tops-page-heading">
+      <div>
+        <div class="tops-eyebrow">NETWORK OPERATIONS CENTER</div>
+        <h1>{{c.pageTitle}}</h1>
+        <p>{{c.pageDescription}}</p>
+      </div>
+      <div class="tops-updated" ng-if="c.lastUpdated">
+        <span>Last refreshed</span>
+        <strong>{{c.lastUpdated}}</strong>
+      </div>
+    </section>
+
+    <!-- GLOBAL ERROR -->
+    <div class="tops-alert tops-alert-error" ng-if="c.error">
+      <i class="fa fa-exclamation-circle"></i>
+      <span>{{c.error}}</span>
+    </div>
+
+    <!-- LOADING -->
+    <div class="tops-loading" ng-if="c.loading && !c.hasLoaded">
+      <div class="tops-spinner"></div>
+      <span>Loading operational data...</span>
+    </div>
+
+    <!-- =====================================================
+         1. NOC OPERATIONS
+         ===================================================== -->
+    <section ng-if="c.activeView === 'overview'">
+
+      <div class="tops-kpi-grid">
+
+        <div class="tops-kpi-card">
+          <div class="tops-kpi-top">
+            <span>ACTIVE OUTAGES</span>
+            <i class="fa fa-exclamation-triangle"></i>
+          </div>
+          <div class="tops-kpi-number">
+            {{c.overview.kpi.activeOutages}}
+          </div>
+          <div class="tops-kpi-foot">New, investigating, dispatched or restoring</div>
+        </div>
+
+        <div class="tops-kpi-card">
+          <div class="tops-kpi-top">
+            <span>NETWORK ALARMS</span>
+            <i class="fa fa-bell"></i>
+          </div>
+          <div class="tops-kpi-number">
+            {{c.overview.kpi.alarms}}
+          </div>
+          <div class="tops-kpi-foot">Recorded alarm events</div>
+        </div>
+
+        <div class="tops-kpi-card">
+          <div class="tops-kpi-top">
+            <span>FIELD DISPATCH</span>
+            <i class="fa fa-truck"></i>
+          </div>
+          <div class="tops-kpi-number">
+            {{c.overview.kpi.dispatch}}
+          </div>
+          <div class="tops-kpi-foot">Dispatch tasks recorded</div>
+        </div>
+
+        <div class="tops-kpi-card">
+          <div class="tops-kpi-top">
+            <span>SLA TRACKERS</span>
+            <i class="fa fa-clock-o"></i>
+          </div>
+          <div class="tops-kpi-number">
+            {{c.overview.kpi.sla}}
+          </div>
+          <div class="tops-kpi-foot">Customer outage SLA records</div>
+        </div>
+
+      </div>
+
+      <div class="tops-section-grid">
+
+        <article class="tops-panel tops-panel-wide">
+          <div class="tops-panel-heading">
+            <div>
+              <h2>Active Network Outages</h2>
+              <p>Current incidents requiring operational attention</p>
+            </div>
+            <button class="tops-text-button"
+                    ng-click="c.setView('outages')">
+              View all <i class="fa fa-arrow-right"></i>
+            </button>
+          </div>
+
+          <div class="tops-table-wrap">
+            <table class="tops-table">
+              <thead>
+                <tr>
+                  <th ng-repeat="col in c.overview.active.cols track by $index">
+                    {{col}}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="row in c.overview.active.rows track by row.id">
+                  <td ng-repeat="cell in row.cells track by $index">
+                    <span ng-class="c.pillClass(cell)"
+                          ng-if="cell.p">{{cell.t || '—'}}</span>
+                    <span ng-if="!cell.p">{{cell.t || '—'}}</span>
+                  </td>
+                </tr>
+                <tr ng-if="!c.overview.active.rows.length">
+                  <td colspan="8" class="tops-empty">
+                    No active outages found.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="tops-panel">
+          <div class="tops-panel-heading">
+            <div>
+              <h2>Network Health</h2>
+              <p>Registered network sites</p>
+            </div>
+            <i class="fa fa-map-marker tops-panel-icon"></i>
+          </div>
+
+          <div class="tops-site-list">
+            <div class="tops-site-row"
+                 ng-repeat="site in c.overview.sites track by site.id">
+              <div class="tops-site-status"
+                   ng-class="site.down ? 'is-down' : 'is-up'"></div>
+              <div class="tops-site-details">
+                <strong>{{site.name}}</strong>
+                <span>{{site.region || 'Network site'}}</span>
+              </div>
+              <span class="tops-status-text"
+                    ng-class="site.down ? 'text-danger' : 'text-success'">
+                {{site.down ? 'OUTAGE' : 'REGISTERED'}}
+              </span>
+            </div>
+            <div class="tops-empty"
+                 ng-if="!c.overview.sites.length">
+              No readable site records.
+            </div>
+          </div>
+
+          <button class="tops-outline-button tops-full-button"
+                  ng-click="c.setView('impact')">
+            Explore network impact
+          </button>
+        </article>
+
+      </div>
+
+      <article class="tops-panel">
+        <div class="tops-panel-heading">
+          <div>
+            <h2>Recent Network Events</h2>
+            <p>Latest alarm events received by the NOC</p>
+          </div>
+          <button class="tops-text-button"
+                  ng-click="c.setView('alarms')">
+            Open alarms <i class="fa fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <div class="tops-table-wrap">
+          <table class="tops-table">
+            <thead>
+              <tr>
+                <th ng-repeat="col in c.overview.recent.cols track by $index">
+                  {{col}}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="row in c.overview.recent.rows track by row.id">
+                <td ng-repeat="cell in row.cells track by $index">
+                  <span ng-class="c.pillClass(cell)"
+                        ng-if="cell.p">{{cell.t || '—'}}</span>
+                  <span ng-if="!cell.p">{{cell.t || '—'}}</span>
+                </td>
+              </tr>
+              <tr ng-if="!c.overview.recent.rows.length">
+                <td colspan="8" class="tops-empty">
+                  No alarm records found.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- =====================================================
+         2. ALARM & OUTAGE
+         ===================================================== -->
+    <section ng-if="c.activeView === 'alarms'">
+
+      <div class="tops-subnav">
+        <button ng-class="{'selected': c.alarmTab === 'alarms'}"
+                ng-click="c.loadAlarmTab('alarms')">
+          <i class="fa fa-bell"></i> Network Alarms
+        </button>
+        <button ng-class="{'selected': c.alarmTab === 'outages'}"
+                ng-click="c.loadAlarmTab('outages')">
+          <i class="fa fa-exclamation-triangle"></i> Outages
+        </button>
+      </div>
+
+      <article class="tops-panel">
+        <div class="tops-panel-heading">
+          <div>
+            <h2>{{c.alarmTab === 'alarms' ? 'Alarm Monitoring' : 'Outage Register'}}</h2>
+            <p>{{c.alarmTab === 'alarms' ? 'Incoming and correlated network alarms' : 'Network outage lifecycle and restoration estimates'}}</p>
+          </div>
+          <span class="tops-record-count">
+            {{c.table.rows.length}} records
+          </span>
+        </div>
+
+        <div class="tops-table-wrap">
+          <table class="tops-table">
+            <thead>
+              <tr>
+                <th ng-repeat="col in c.table.cols track by $index">{{col}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="row in c.table.rows track by row.id">
+                <td ng-repeat="cell in row.cells track by $index">
+                  <span ng-class="c.pillClass(cell)"
+                        ng-if="cell.p">{{cell.t || '—'}}</span>
+                  <span ng-if="!cell.p">{{cell.t || '—'}}</span>
+                </td>
+              </tr>
+              <tr ng-if="!c.table.rows.length">
+                <td colspan="10" class="tops-empty">
+                  No records available or accessible.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- =====================================================
+         3. IMPACT MAP
+         ===================================================== -->
+    <section ng-if="c.activeView === 'impact'">
+
+      <div class="tops-impact-summary">
+        <div class="tops-summary-card">
+          <span>NETWORK SITES</span>
+          <strong>{{c.overview.sites.length}}</strong>
+        </div>
+        <div class="tops-summary-card">
+          <span>OUTAGE IMPACT RECORDS</span>
+          <strong>{{c.overview.kpi.impacts}}</strong>
+        </div>
+        <div class="tops-summary-card">
+          <span>ACTIVE OUTAGES</span>
+          <strong>{{c.overview.kpi.activeOutages}}</strong>
+        </div>
+      </div>
+
+      <div class="tops-section-grid">
+        <article class="tops-panel">
+          <div class="tops-panel-heading">
+            <div>
+              <h2>Network Site Overview</h2>
+              <p>Registered sites and operational state</p>
+            </div>
+          </div>
+
+          <div class="tops-site-list">
+            <div class="tops-site-row"
+                 ng-repeat="site in c.overview.sites track by site.id">
+              <div class="tops-site-status"
+                   ng-class="site.down ? 'is-down' : 'is-up'"></div>
+              <div class="tops-site-details">
+                <strong>{{site.name}}</strong>
+                <span>{{site.region || 'Region not specified'}}</span>
+                <small>{{site.latitude}}, {{site.longitude}}</small>
+              </div>
+              <span class="tops-status-text"
+                    ng-class="site.down ? 'text-danger' : 'text-success'">
+                {{site.down ? 'OUTAGE' : 'ACTIVE'}}
+              </span>
+            </div>
+          </div>
+
+          <div class="tops-map-note">
+            <i class="fa fa-info-circle"></i>
+            Coordinates are shown only when they pass the configured
+            Tamil Nadu / India coordinate sanity check. This panel is a
+            site register, not a geographic map.
+          </div>
+        </article>
+
+        <article class="tops-panel">
+          <div class="tops-panel-heading">
+            <div>
+              <h2>Customer Impact</h2>
+              <p>Outage-to-customer relationships</p>
+            </div>
+            <span class="tops-record-count">{{c.table.rows.length}} records</span>
+          </div>
+
+          <div class="tops-table-wrap">
+            <table class="tops-table">
+              <thead>
+                <tr>
+                  <th ng-repeat="col in c.table.cols track by $index">{{col}}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="row in c.table.rows track by row.id">
+                  <td ng-repeat="cell in row.cells track by $index">
+                    <span ng-class="c.pillClass(cell)"
+                          ng-if="cell.p">{{cell.t || '—'}}</span>
+                    <span ng-if="!cell.p">{{cell.t || '—'}}</span>
+                  </td>
+                </tr>
+                <tr ng-if="!c.table.rows.length">
+                  <td colspan="8" class="tops-empty">No impact records found.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+    </section>
+
+    <!-- =====================================================
+         4. FIELD DISPATCH
+         ===================================================== -->
+    <section ng-if="c.activeView === 'dispatch'">
+
+      <div class="tops-panel">
+        <div class="tops-panel-heading">
+          <div>
+            <h2>Field Dispatch Tasks</h2>
+            <p>Engineer assignment, task priority and restoration progress</p>
+          </div>
+          <span class="tops-record-count">{{c.table.rows.length}} tasks</span>
+        </div>
+
+        <div class="tops-table-wrap">
+          <table class="tops-table">
+            <thead>
+              <tr>
+                <th ng-repeat="col in c.table.cols track by $index">{{col}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="row in c.table.rows track by row.id">
+                <td ng-repeat="cell in row.cells track by $index">
+                  <span ng-class="c.pillClass(cell)"
+                        ng-if="cell.p">{{cell.t || '—'}}</span>
+                  <span ng-if="!cell.p">{{cell.t || '—'}}</span>
+                </td>
+              </tr>
+              <tr ng-if="!c.table.rows.length">
+                <td colspan="10" class="tops-empty">
+                  No dispatch tasks found.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tops-info-banner">
+        <i class="fa fa-info-circle"></i>
+        Dispatch records are displayed from the existing dispatch task table.
+        Engineer assignment and task updates are not edited from this dashboard.
+      </div>
+
+    </section>
+
+    <!-- =====================================================
+         5. SLA & COMMUNICATIONS
+         ===================================================== -->
+    <section ng-if="c.activeView === 'sla'">
+
+      <div class="tops-subnav">
+        <button ng-class="{'selected': c.slaTab === 'sla'}"
+                ng-click="c.loadSlaTab('sla')">
+          <i class="fa fa-clock-o"></i> SLA Monitoring
+        </button>
+        <button ng-class="{'selected': c.slaTab === 'comm'}"
+                ng-click="c.loadSlaTab('comm')">
+          <i class="fa fa-envelope"></i> Communications
+        </button>
+      </div>
+
+      <article class="tops-panel">
+        <div class="tops-panel-heading">
+          <div>
+            <h2>{{c.slaTab === 'sla' ? 'Customer SLA Trackers' : 'Customer Communications'}}</h2>
+            <p>{{c.slaTab === 'sla' ? 'Response and resolution deadlines' : 'AI-assisted outage communication records'}}</p>
+          </div>
+          <span class="tops-record-count">{{c.table.rows.length}} records</span>
+        </div>
+
+        <div class="tops-table-wrap">
+          <table class="tops-table">
+            <thead>
+              <tr>
+                <th ng-repeat="col in c.table.cols track by $index">{{col}}</th>
+                <th ng-if="c.slaTab === 'comm'">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="row in c.table.rows track by row.id">
+                <td ng-repeat="cell in row.cells track by $index">
+                  <span ng-class="c.pillClass(cell)"
+                        ng-if="cell.p">{{cell.t || '—'}}</span>
+                  <span ng-if="!cell.p">{{cell.t || '—'}}</span>
+                </td>
+                <td ng-if="c.slaTab === 'comm'">
+                  <button class="tops-mini-button"
+                          ng-click="c.openCommunication(row.id)">
+                    View
+                  </button>
+                </td>
+              </tr>
+              <tr ng-if="!c.table.rows.length">
+                <td colspan="12" class="tops-empty">No records found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Communication detail -->
+      <article class="tops-panel tops-detail-panel"
+               ng-if="c.communication">
+        <div class="tops-panel-heading">
+          <div>
+            <h2>Communication Review</h2>
+            <p>{{c.communication.commId}} · {{c.communication.customer}}</p>
+          </div>
+          <button class="tops-icon-button"
+                  ng-click="c.communication = null">
+            <i class="fa fa-times"></i>
+          </button>
+        </div>
+
+        <div class="tops-communication-meta">
+          <span><strong>Outage:</strong> {{c.communication.outage}}</span>
+          <span><strong>Type:</strong> {{c.communication.type}}</span>
+          <span><strong>Channel:</strong> {{c.communication.channel}}</span>
+          <span><strong>Status:</strong> {{c.communication.statusLabel}}</span>
+        </div>
+
+        <div class="tops-message-box">
+          <div class="tops-message-subject">{{c.communication.subject}}</div>
+          <p>{{c.communication.message}}</p>
+        </div>
+
+        <div class="tops-review-box" ng-if="c.communication.internalReview">
+          <strong>Internal AI Review</strong>
+          <p>{{c.communication.internalReview}}</p>
+        </div>
+
+        <div class="tops-action-row" ng-if="c.data.canApprove">
+          <button class="tops-primary-button"
+                  ng-if="c.communication.status === 'draft'"
+                  ng-click="c.transition(c.communication.id, 'approve')">
+            Approve
+          </button>
+
+          <button class="tops-primary-button"
+                  ng-if="c.communication.status === 'approved'"
+                  ng-click="c.transition(c.communication.id, 'sent')">
+            Mark as sent
+          </button>
+
+          <button class="tops-danger-button"
+                  ng-if="c.communication.status === 'draft' || c.communication.status === 'approved'"
+                  ng-click="c.transition(c.communication.id, 'cancel')">
+            Cancel
+          </button>
+        </div>
+
+        <div class="tops-map-note">
+          Marking a communication as sent updates its record status and
+          sent metadata. It does not send an email or SMS.
+        </div>
+      </article>
+
+      <!-- Generate communication draft -->
+      <article class="tops-panel" ng-if="c.slaTab === 'comm'">
+        <div class="tops-panel-heading">
+          <div>
+            <h2>Generate Communication Draft</h2>
+            <p>Generate a customer update using the existing communication utility</p>
+          </div>
+        </div>
+
+        <div class="tops-form-grid">
+          <div class="tops-form-field">
+            <label>Network Outage</label>
+            <select ng-model="c.generateForm.outage"
+                    ng-options="o.id as o.label for o in c.outageOptions">
+              <option value="">Select outage</option>
+            </select>
+          </div>
+
+          <div class="tops-form-field">
+            <label>Communication Type</label>
+            <select ng-model="c.generateForm.type">
+              <option value="initial">Initial</option>
+              <option value="etr_update">ETR Update</option>
+              <option value="restoration">Restoration</option>
+              <option value="final">Final</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tops-action-row">
+          <button class="tops-primary-button"
+                  ng-click="c.generateCommunication()"
+                  ng-disabled="c.generating || !c.generateForm.outage">
+            {{c.generating ? 'Generating...' : 'Generate Draft'}}
+          </button>
+          <span class="tops-inline-message" ng-if="c.actionMessage">
+            {{c.actionMessage}}
+          </span>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- =====================================================
+         6. CUSTOMER CARE
+         ===================================================== -->
+    <section ng-if="c.activeView === 'customer'">
+
+      <div class="tops-info-banner">
+        <i class="fa fa-shield"></i>
+        Internal customer preview for authorised NOC staff. This is not
+        a customer-authenticated portal.
+      </div>
+
+      <article class="tops-panel">
+        <div class="tops-panel-heading">
+          <div>
+            <h2>Customer Service View</h2>
+            <p>Select a customer to preview affected outages and sent updates</p>
+          </div>
+        </div>
+
+        <div class="tops-form-field tops-customer-select">
+          <label>Enterprise Customer</label>
+          <select ng-model="c.selectedCustomer"
+                  ng-options="cust.id as cust.name for cust in c.customers"
+                  ng-change="c.loadCustomerView()">
+            <option value="">Select customer</option>
+          </select>
+        </div>
+
+        <div ng-if="c.customerView">
+
+          <div class="tops-impact-summary">
+            <div class="tops-summary-card">
+              <span>AFFECTED OUTAGES</span>
+              <strong>{{c.customerView.outages.length}}</strong>
+            </div>
+            <div class="tops-summary-card">
+              <span>SENT COMMUNICATIONS</span>
+              <strong>{{c.customerView.messages.length}}</strong>
+            </div>
+          </div>
+
+          <div class="tops-section-grid">
+            <article class="tops-panel">
+              <div class="tops-panel-heading">
+                <div>
+                  <h2>Affected Services</h2>
+                  <p>Outages associated with customer impact records</p>
+                </div>
+              </div>
+
+              <div class="tops-customer-outage"
+                   ng-repeat="o in c.customerView.outages track by $index">
+                <div>
+                  <strong>{{o.id}}</strong>
+                  <span>{{o.description}}</span>
+                  <small>Started: {{o.started || '—'}}</small>
+                  <small>Estimated restoration: {{o.etr || 'Not available'}}</small>
+                </div>
+                <span class="tops-status-text">{{o.status}}</span>
+              </div>
+
+              <div class="tops-empty" ng-if="!c.customerView.outages.length">
+                No affected outages found.
+              </div>
+            </article>
+
+            <article class="tops-panel">
+              <div class="tops-panel-heading">
+                <div>
+                  <h2>Customer Updates</h2>
+                  <p>Communications marked as sent</p>
+                </div>
+              </div>
+
+              <div class="tops-customer-message"
+                   ng-repeat="m in c.customerView.messages track by $index">
+                <strong>{{m.subject || m.type}}</strong>
+                <small>{{m.type}} · {{m.when}}</small>
+                <p>{{m.message}}</p>
+              </div>
+
+              <div class="tops-empty" ng-if="!c.customerView.messages.length">
+                No sent communications found.
+              </div>
+            </article>
+          </div>
+
+        </div>
+      </article>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="tops-footer">
+      <span>GLIDESOFT · TELECOM OPERATIONS</span>
+      <span>TOPS Console</span>
+      
+      
+    <!-- NOW ASSIST FLOATING BUTTON -->
+    <button type="button"
+            class="tops-assist-launcher"
+            ng-click="c.toggleAssist()"
+            ng-if="!c.assistOpen"
+            aria-label="Open Now Assist">
+      <i class="fa fa-comments"></i>
+      <span>Now Assist</span>
+      <span class="tops-assist-sparkle">✦</span>
+    </button>
+
+    <!-- NOW ASSIST CHAT PANEL -->
+    <section class="tops-assist-panel"
+             ng-if="c.assistOpen"
+             aria-label="Now Assist panel">
+
+      <header class="tops-assist-header">
+        <div class="tops-assist-brand">
+          <div class="tops-assist-icon">
+            <i class="fa fa-comments"></i>
+          </div>
+          <div>
+            <strong>Now Assist</strong>
+            <span>TELECOM OPERATIONS · NOC ASSISTANT</span>
+          </div>
+        </div>
+
+        <button type="button"
+                class="tops-assist-close"
+                ng-click="c.closeAssist()"
+                aria-label="Close Now Assist">
+          <i class="fa fa-times"></i>
+        </button>
+      </header>
+
+    <div class="tops-assist-status">
+  <span class="tops-assist-status-dot"
+        ng-class="c.assistConnected ? 'connected' : 'pending'">
+  </span>
+  {{c.assistConnected ? 'Now Assist skill connected' : 'TOPS data assistant active'}}
+</div>
+
+      <div class="tops-assist-messages">
+
+        <div class="tops-assist-welcome">
+          <div class="tops-assist-welcome-icon">
+            <i class="fa fa-magic"></i>
+          </div>
+          <h3>How can I help?</h3>
+          <p>
+            Ask about network operations, outages and customer
+            communications using the configured Now Assist skill.
+          </p>
+        </div>
+
+        <div class="tops-assist-message"
+             ng-repeat="message in c.assistMessages track by $index"
+             ng-class="'tops-assist-' + message.role">
+          <div class="tops-assist-message-label">
+            {{message.role === 'user' ? 'YOU' : 'NOW ASSIST'}}
+          </div>
+          <div class="tops-assist-message-content">
+            {{message.text}}
+          </div>
+        </div>
+
+        <div class="tops-assist-suggestions">
+          <span>TRY ASKING</span>
+
+          <button type="button"
+                  ng-repeat="prompt in c.assistPrompts track by $index"
+                  ng-click="c.useAssistPrompt(prompt)">
+            {{prompt}}
+            <i class="fa fa-arrow-right"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <div class="tops-assist-composer">
+        <textarea ng-model="c.assistInput"
+                  rows="2"
+                  maxlength="2000"
+                  placeholder="Ask about network operations..."
+                  aria-label="Message to Now Assist"></textarea>
+
+        <div class="tops-assist-composer-footer">
+        <span>Ask about live network operations and supported customer updates.</span>
+          <button type="button"
+        ng-click="c.sendAssist()"
+        ng-disabled="c.assistSending || !c.assistInput.trim()">
+  <i class="fa fa-paper-plane"></i>
+</button>
+        </div>
+      </div>
+
+    </section>
+
+    </footer>
+
+  </main>
+</div>
+]]></template>
+    </sp_widget>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>e191ca87d90553107f4489e357518516</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 19:34:11</sys_created_on>
+        <sys_id>29918e87d90553107f4489e357518511</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 19:34:11</sys_updated_on>
+        <table>sp_widget</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

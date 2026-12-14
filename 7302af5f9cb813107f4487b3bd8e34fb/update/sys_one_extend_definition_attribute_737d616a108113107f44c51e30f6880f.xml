@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_one_extend_definition_attribute">
+    <sys_one_extend_definition_attribute action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <apply_filter>false</apply_filter>
+        <attribute_label/>
+        <capability display_value="Telecom Outage Communication Generator">597c21e6108113107f44c51e30f68831</capability>
+        <choice_list/>
+        <contains_large_input>false</contains_large_input>
+        <data_type>glide_record</data_type>
+        <default_value>OUT-001</default_value>
+        <definition/>
+        <description>Network Outage record to summarize</description>
+        <group/>
+        <hidden>false</hidden>
+        <info/>
+        <label>Outage Record</label>
+        <mandatory>true</mandatory>
+        <name>outage_record</name>
+        <order>100</order>
+        <schema>{"tableName":"x_snc_telecom_op_0_network_outage","sysId":"87651c279c7053107f4487b3bd8e340a"}</schema>
+        <sys_class_name>sys_one_extend_definition_attribute</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-12 04:49:26</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>737d616a108113107f44c51e30f6880f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>outage_record</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_one_extend_definition_attribute_737d616a108113107f44c51e30f6880f</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-12 04:49:26</sys_updated_on>
+        <translate>false</translate>
+        <truncate>false</truncate>
+        <type>input</type>
+        <user_query>false</user_query>
+    </sys_one_extend_definition_attribute>
+    <sys_translated_text action="delete_multiple" query="documentkey=737d616a108113107f44c51e30f6880f"/>
+</record_update>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sn_nowassist_skill_config">
+    <sn_nowassist_skill_config action="INSERT_OR_UPDATE">
+        <active>false</active>
+        <description><![CDATA[Generates customer-safe outage updates from Telecom Operations outage records
+
+]]></description>
+        <edited_in_nask>false</edited_in_nask>
+        <in_product_active>false</in_product_active>
+        <in_product_roles/>
+        <internal_name>telecom_outage_communication_generator.8e7c21e6108113107f44c51e30f688aa</internal_name>
+        <is_template>false</is_template>
+        <name>Telecom Outage Communication Generator</name>
+        <nap_skill_applicability/>
+        <order>100</order>
+        <parent/>
+        <skill_family display_value="Other">a5efaf1c93764210aa5730f16489186d</skill_family>
+        <skill_id>597c21e6108113107f44c51e30f68831</skill_id>
+        <skill_table>sys_one_extend_capability</skill_table>
+        <state>1</state>
+        <success_message/>
+        <sys_class_name>sn_nowassist_skill_config</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-12 04:44:57</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_id>8e7c21e6108113107f44c51e30f688aa</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>Telecom Outage Communication Generator</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sn_nowassist_skill_config_8e7c21e6108113107f44c51e30f688aa</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-12 06:57:24</sys_updated_on>
+    </sn_nowassist_skill_config>
+    <sys_translated_text action="delete_multiple" query="documentkey=8e7c21e6108113107f44c51e30f688aa"/>
+</record_update>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="8c046bd39cf813107f4487b3bd8e34ce" label="Network Outage" max_length="40" name="x_snc_telecom_op_0_network_outage" type="collection">
+        <element label="Site" mandatory="true" max_length="32" name="site" reference="x_snc_telecom_op_0_network_site" type="reference"/>
+        <element choice="1" label="Outage Type" mandatory="true" max_length="40" name="outage_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Unplanned" sequence="1" value="unplanned"/>
+                <element inactive_on_update="false" label="Planned" sequence="0" value="planned"/>
+            </choice>
+        </element>
+        <element choice="1" label="Detection Source" max_length="40" name="detection_source" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Manual" sequence="1" value="manual"/>
+                <element inactive_on_update="false" label="Automated" sequence="0" value="automated"/>
+            </choice>
+        </element>
+        <element label="Work Notes" max_length="40" name="work_notes" type="journal_input"/>
+        <element label="Assigned To" max_length="32" name="assigned_to" reference="imp_user" type="reference"/>
+        <element label="Root Cause" max_length="40" name="root_cause" type="string"/>
+        <element display="true" label="Outage ID" mandatory="true" max_length="40" name="outage_id" type="string"/>
+        <element label="Last Customer Update" max_length="40" name="last_customer_update" type="glide_date_time"/>
+        <element label="Customer Update" max_length="40" name="customer_update" type="string"/>
+        <element choice="1" label="Priority" mandatory="true" max_length="40" name="priority" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Critical" sequence="0" value="critical"/>
+                <element inactive_on_update="false" label="Medium" sequence="2" value="medium"/>
+                <element inactive_on_update="false" label="High" sequence="1" value="high"/>
+                <element inactive_on_update="false" label="Low" sequence="3" value="low"/>
+            </choice>
+        </element>
+        <element label="Start Time" mandatory="true" max_length="40" name="start_time" type="glide_date_time"/>
+        <element label="Short Description" mandatory="true" max_length="40" name="short_description" type="string"/>
+        <element choice="1" label="Status" mandatory="true" max_length="40" name="status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Investigating" sequence="1" value="investigating"/>
+                <element inactive_on_update="false" label="Restoring" sequence="3" value="restoring"/>
+                <element inactive_on_update="false" label="Closed" sequence="5" value="closed"/>
+                <element inactive_on_update="false" label="New" sequence="0" value="new"/>
+                <element inactive_on_update="false" label="Dispatched" sequence="2" value="dispatched"/>
+                <element inactive_on_update="false" label="Resolved" sequence="4" value="resolved"/>
+            </choice>
+        </element>
+        <element label="Primary Element" max_length="32" name="primary_element" reference="x_snc_telecom_op_0_network_element" type="reference"/>
+        <element label="Estimated Restoration" max_length="40" name="estimated_restoration" type="glide_date_time"/>
+        <element label="Actual Restoration" max_length="40" name="actual_restoration" type="glide_date_time"/>
+        <element label="Incident" max_length="32" name="incident" reference="incident" type="reference"/>
+        <index name="index" unique="true">
+            <element name="outage_id"/>
+        </index>
+        <index name="index2">
+            <element name="primary_element"/>
+        </index>
+        <index name="index3">
+            <element name="incident"/>
+        </index>
+        <index name="index4">
+            <element name="assigned_to"/>
+        </index>
+        <index name="index5">
+            <element name="site"/>
+        </index>
+    </element>
+</database>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="d934a3179cf813107f4487b3bd8e3489" label="Network Alarm" max_length="40" name="x_snc_telecom_op_0_network_alarm" type="collection">
+        <element choice="1" label="Processing Status" mandatory="true" max_length="40" name="processing_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="New" sequence="0" value="new"/>
+                <element inactive_on_update="false" label="Duplicate" sequence="2" value="duplicate"/>
+                <element inactive_on_update="false" label="Ignored" sequence="3" value="ignored"/>
+                <element inactive_on_update="false" label="Correlated" sequence="1" value="correlated"/>
+            </choice>
+        </element>
+        <element label="Received Time" mandatory="true" max_length="40" name="received_time" type="glide_date_time"/>
+        <element label="Related Outage" max_length="32" name="related_outage" reference="x_snc_telecom_op_0_network_outage" type="reference"/>
+        <element label="Description" mandatory="true" max_length="40" name="description" type="string"/>
+        <element choice="1" label="Severity" mandatory="true" max_length="40" name="severity" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Critical" sequence="0" value="critical"/>
+                <element inactive_on_update="false" label="Minor" sequence="2" value="minor"/>
+                <element inactive_on_update="false" label="Warning" sequence="3" value="warning"/>
+                <element inactive_on_update="false" label="Major" sequence="1" value="major"/>
+            </choice>
+        </element>
+        <element label="Source Reference" max_length="40" name="source_reference" type="string"/>
+        <element choice="1" label="Alarm Type" mandatory="true" max_length="40" name="alarm_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Hardware Failure" sequence="4" value="hardware_failure"/>
+                <element inactive_on_update="false" label="Link Down" sequence="0" value="link_down"/>
+                <element inactive_on_update="false" label="Signal Degradation" sequence="3" value="signal_degradation"/>
+                <element inactive_on_update="false" label="High Temperature" sequence="2" value="high_temperature"/>
+                <element inactive_on_update="false" label="Power Failure" sequence="1" value="power_failure"/>
+            </choice>
+        </element>
+        <element label="Site" mandatory="true" max_length="32" name="site" reference="x_snc_telecom_op_0_network_site" type="reference"/>
+        <element display="true" label="Alarm ID" mandatory="true" max_length="40" name="alarm_id" type="string"/>
+        <element label="Network Element" mandatory="true" max_length="32" name="network_element" reference="x_snc_telecom_op_0_network_element" type="reference"/>
+        <index name="index" unique="true">
+            <element name="alarm_id"/>
+        </index>
+        <index name="index2">
+            <element name="site"/>
+        </index>
+        <index name="index3">
+            <element name="network_element"/>
+        </index>
+        <index name="index4">
+            <element name="related_outage"/>
+        </index>
+    </element>
+</database>

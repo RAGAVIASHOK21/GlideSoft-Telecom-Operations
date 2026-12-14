@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_index">
+    <sys_index action="INSERT_OR_UPDATE">
+        <access_method>btree</access_method>
+        <col_name_string>alarm_id</col_name_string>
+        <index_col_name element="alarm_id" name="x_snc_telecom_op_0_network_alarm">e95cfb939cbc13107f4487b3bd8e341a</index_col_name>
+        <logical_table_name>x_snc_telecom_op_0_network_alarm</logical_table_name>
+        <sys_class_name>sys_index</sys_class_name>
+        <sys_created_by>system</sys_created_by>
+        <sys_created_on>2026-12-04 09:50:03</sys_created_on>
+        <sys_id>8195e188558513107f44e6e0765e8430</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_snc_telecom_op_0_network_alarm</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_index_x_snc_telecom_op_0_network_alarm_alarm_id</sys_update_name>
+        <sys_updated_by>system</sys_updated_by>
+        <sys_updated_on>2026-12-04 09:50:03</sys_updated_on>
+        <table display_value="Network Alarm" name="x_snc_telecom_op_0_network_alarm">d934a3179cf813107f4487b3bd8e3489</table>
+        <unique_index>true</unique_index>
+    </sys_index>
+</record_update>

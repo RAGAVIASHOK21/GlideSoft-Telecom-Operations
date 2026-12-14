@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_atf_step">
+    <sys_atf_step action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <callable_outputs/>
+        <copied_from/>
+        <description>Run Server Side Validation Script</description>
+        <display_name>Run Server Side Script</display_name>
+        <inputs/>
+        <mugshots_cache_json/>
+        <notes/>
+        <order>1</order>
+        <step_config display_value="Run Server Side Script">41de4a935332120028bc29cac2dc349a</step_config>
+        <sys_class_name>sys_atf_step</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 00:57:11</sys_created_on>
+        <sys_id>f015a231618153107f445225b7ef4d1c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Run Server Side Script</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_atf_step_f015a231618153107f445225b7ef4d1c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 00:57:11</sys_updated_on>
+        <table/>
+        <test display_value="Telecom – Impact Duplicate Prevention">108df0f9614513107f445225b7ef4d17</test>
+        <timeout/>
+        <warning_message/>
+    </sys_atf_step>
+    <sys_variable_value action="delete_multiple" query="document_key=f015a231618153107f445225b7ef4d1c"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_atf_step</document>
+        <document_key>f015a231618153107f445225b7ef4d1c</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 00:57:11</sys_created_on>
+        <sys_id>ca25a631618153107f445225b7ef4d0d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 00:57:11</sys_updated_on>
+        <value>3.1</value>
+        <variable display_value="Jasmine version">42f2564b73031300440211d8faf6a777</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_atf_step</document>
+        <document_key>f015a231618153107f445225b7ef4d1c</document_key>
+        <order>200</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 00:57:11</sys_created_on>
+        <sys_id>0a25a631618153107f445225b7ef4d0e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 00:57:11</sys_updated_on>
+        <value>(function executeTest() {&#13;
+&#13;
+    var TABLE = {&#13;
+        site: 'x_snc_telecom_op_0_network_site',&#13;
+        customer: 'x_snc_telecom_op_0_enterprise_customer',&#13;
+        circuit: 'x_snc_telecom_op_0_network_circuit',&#13;
+        outage: 'x_snc_telecom_op_0_network_outage',&#13;
+        impact: 'x_snc_telecom_op_0_outage_impact'&#13;
+    };&#13;
+&#13;
+    var suffix = gs.generateGUID().substring(0, 8).toUpperCase();&#13;
+&#13;
+    function insertRecord(tableName, values, label) {&#13;
+        var gr = new GlideRecord(tableName);&#13;
+        gr.initialize();&#13;
+&#13;
+        for (var field in values) {&#13;
+            if (values.hasOwnProperty(field))&#13;
+                gr.setValue(field, values[field]);&#13;
+        }&#13;
+&#13;
+        var id = gr.insert();&#13;
+&#13;
+        if (!id)&#13;
+            throw 'T02: Failed to create ' + label;&#13;
+&#13;
+        return id.toString();&#13;
+    }&#13;
+&#13;
+    function assertEqual(label, expected, actual) {&#13;
+        if (String(expected) !== String(actual))&#13;
+            throw 'T02 FAILED: ' + label +&#13;
+                '. Expected: ' + expected +&#13;
+                ', Actual: ' + actual;&#13;
+    }&#13;
+&#13;
+    // 1. Create independent test data&#13;
+    var siteId = insertRecord(TABLE.site, {&#13;
+        site_id: 'ATF-SITE-' + suffix,&#13;
+        site_name: 'ATF Duplicate Test Site'&#13;
+    }, 'site');&#13;
+&#13;
+    var customerId = insertRecord(TABLE.customer, {&#13;
+        customer_id: 'ATF-CUST-' + suffix,&#13;
+        customer_name: 'ATF Duplicate Test Customer',&#13;
+        contact_email: 'atf@example.com',&#13;
+        contract_type: 'long_term',&#13;
+        sla_response_hours: 1,&#13;
+        sla_resolution_hours: 4&#13;
+    }, 'customer');&#13;
+&#13;
+    var circuitId = insertRecord(TABLE.circuit, {&#13;
+        circuit_id: 'ATF-CIR-' + suffix,&#13;
+        circuit_name: 'ATF Duplicate Test Circuit',&#13;
+        customer: customerId,&#13;
+        site: siteId,&#13;
+        circuit_type: 'fibre',&#13;
+        operational_status: 'active'&#13;
+    }, 'circuit');&#13;
+&#13;
+    var outageId = insertRecord(TABLE.outage, {&#13;
+        outage_id: 'ATF-OUT-' + suffix,&#13;
+        short_description: 'ATF duplicate prevention test',&#13;
+        site: siteId,&#13;
+        outage_type: 'unplanned',&#13;
+        priority: 'critical',&#13;
+        status: 'investigating',&#13;
+        start_time: gs.nowDateTime()&#13;
+    }, 'outage');&#13;
+&#13;
+    var utility = new TelcoImpactUtil();&#13;
+&#13;
+    // 2. First execution&#13;
+    var firstResult = utility.createForOutage(outageId);&#13;
+&#13;
+    if (!firstResult)&#13;
+        throw 'T02 FAILED: First utility execution returned no result';&#13;
+&#13;
+    assertEqual('First execution created', 1, firstResult.created);&#13;
+    assertEqual('First execution existing', 0, firstResult.existing);&#13;
+&#13;
+    // 3. Second execution on exactly the same outage&#13;
+    var secondResult = utility.createForOutage(outageId);&#13;
+&#13;
+    if (!secondResult)&#13;
+        throw 'T02 FAILED: Second utility execution returned no result';&#13;
+&#13;
+    assertEqual('Second execution created', 0, secondResult.created);&#13;
+    assertEqual('Second execution existing', 1, secondResult.existing);&#13;
+    assertEqual('Second execution failed', 0, secondResult.failed);&#13;
+&#13;
+    // 4. Verify actual database count&#13;
+    var impact = new GlideRecord(TABLE.impact);&#13;
+    impact.addQuery('outage', outageId);&#13;
+    impact.addQuery('circuit', circuitId);&#13;
+    impact.query();&#13;
+&#13;
+    assertEqual('Final impact record count', 1, impact.getRowCount());&#13;
+&#13;
+    stepResult.setOutputMessage(&#13;
+        'T02 PASSED: First execution created one impact; second execution reused it. No duplicate record exists.'&#13;
+    );&#13;
+&#13;
+    return true;&#13;
+&#13;
+})();&#13;
+</value>
+        <variable display_value="Test script">989d9e235324220002c6435723dc3484</variable>
+    </sys_variable_value>
+</record_update>

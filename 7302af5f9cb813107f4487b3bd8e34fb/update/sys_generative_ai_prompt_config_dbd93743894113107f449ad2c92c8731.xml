@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_generative_ai_prompt_config">
+    <sys_generative_ai_prompt_config action="INSERT_OR_UPDATE">
+        <ai_config display_value="OneExtend Capability Definition: Telecom Outage Communication Generator (Now LLM Service - Now LLM Generic)">c7d93743894113107f449ad2c92c872e</ai_config>
+        <definition display_value="Telecom Outage Communication Generator (Now LLM Service - Now LLM Generic)">617c21e6108113107f44c51e30f6884b</definition>
+        <filter_properties>{}</filter_properties>
+        <filter_type>default</filter_type>
+        <is_default>false</is_default>
+        <order>0</order>
+        <sys_class_name>sys_generative_ai_prompt_config</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-14 04:19:40</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>dbd93743894113107f449ad2c92c8731</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>c7d93743894113107f449ad2c92c872e</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_generative_ai_prompt_config_dbd93743894113107f449ad2c92c8731</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-14 04:19:41</sys_updated_on>
+    </sys_generative_ai_prompt_config>
+</record_update>

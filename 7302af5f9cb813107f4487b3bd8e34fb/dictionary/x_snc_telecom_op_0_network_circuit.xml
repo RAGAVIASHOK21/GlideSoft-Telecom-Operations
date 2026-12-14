@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="96b3ef939cf813107f4487b3bd8e34b1" label="Network Circuit" max_length="40" name="x_snc_telecom_op_0_network_circuit" type="collection">
+        <element choice="1" label="Circuit Type" mandatory="true" max_length="40" name="circuit_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Leased Line" sequence="1" value="leased_line"/>
+                <element inactive_on_update="false" label="Mobile Backhaul" sequence="2" value="mobile_backhaul"/>
+                <element inactive_on_update="false" label="Fibre" sequence="0" value="fibre"/>
+            </choice>
+        </element>
+        <element label="Bandwidth" max_length="40" name="bandwidth" type="string"/>
+        <element label="Customer" mandatory="true" max_length="32" name="customer" reference="x_snc_telecom_op_0_enterprise_customer" type="reference"/>
+        <element label="Site" mandatory="true" max_length="32" name="site" reference="x_snc_telecom_op_0_network_site" type="reference"/>
+        <element label="Network Element" max_length="32" name="network_element" reference="x_snc_telecom_op_0_network_element" type="reference"/>
+        <element label="Circuit Name" mandatory="true" max_length="40" name="circuit_name" type="string"/>
+        <element display="true" label="Circuit ID" mandatory="true" max_length="40" name="circuit_id" type="string"/>
+        <element choice="1" label="Operational Status" mandatory="true" max_length="40" name="operational_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Degraded" sequence="1" value="degraded"/>
+                <element inactive_on_update="false" label="Maintenance" sequence="3" value="maintenance"/>
+                <element inactive_on_update="false" label="Active" sequence="0" value="active"/>
+                <element inactive_on_update="false" label="Failed" sequence="2" value="failed"/>
+            </choice>
+        </element>
+        <index name="index" unique="true">
+            <element name="circuit_id"/>
+        </index>
+        <index name="index2">
+            <element name="customer"/>
+        </index>
+        <index name="index3">
+            <element name="network_element"/>
+        </index>
+        <index name="index4">
+            <element name="site"/>
+        </index>
+    </element>
+</database>

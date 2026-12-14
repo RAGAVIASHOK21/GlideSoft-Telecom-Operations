@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="7f4957f1610953107f445225b7ef4d5a" label="Network SLA Tracker" max_length="40" name="x_snc_telecom_op_0_network_sla_tracker" type="collection">
+        <element label="Outage Impact" max_length="40" name="outage_impact" reference="x_snc_telecom_op_0_outage_impact" type="string"/>
+        <element label="Response Met At" max_length="40" name="response_met_at" type="glide_date_time"/>
+        <element display="true" label="Outage" max_length="40" name="outage" reference="x_snc_telecom_op_0_network_outage" type="string"/>
+        <element label="Response Target Hours" max_length="40" name="response_target_hours" type="integer"/>
+        <element label="Resolution Due" max_length="40" name="resolution_due" type="glide_date_time"/>
+        <element choice="3" label="Response Status" max_length="40" name="response_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="In Progress" value="in_progress"/>
+                <element inactive_on_update="false" label="Met" value="met"/>
+                <element inactive_on_update="false" label="Breached" value="breached"/>
+            </choice>
+        </element>
+        <element label="Response Start" max_length="40" name="response_start" type="glide_date_time"/>
+        <element label="Resolution Met At" max_length="40" name="resolution_met_at" type="glide_date_time"/>
+        <element choice="3" label="Resolution Status" max_length="40" name="resolution_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Met" value="met"/>
+                <element inactive_on_update="false" label="Breached" value="breached"/>
+                <element inactive_on_update="false" label="In Progress" value="in_progress"/>
+            </choice>
+        </element>
+        <element label="Response Due" max_length="40" name="response_due" type="glide_date_time"/>
+        <element label="Customer" max_length="40" name="customer" reference="x_snc_telecom_op_0_enterprise_customer" type="string"/>
+        <element label="Resolution Start" max_length="40" name="resolution_start" type="glide_date_time"/>
+    </element>
+</database>

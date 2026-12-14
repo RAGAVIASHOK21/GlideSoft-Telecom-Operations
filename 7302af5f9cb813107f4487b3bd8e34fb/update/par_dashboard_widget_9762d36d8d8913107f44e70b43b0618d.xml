@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_widget">
+    <par_dashboard_widget action="INSERT_OR_UPDATE">
+        <canvas display_value="">308d3aa18d0913107f44e70b43b06153</canvas>
+        <component display_value="List">7ff373544303121093711347efb8f23c</component>
+        <component_props>{"metrics":[{"aggregateFunction":"COUNT","axisId":"primary","dataSource":"dGFibGVpbmNpZGVudDE3MzYzNjA0MzU5NjM=","id":"ZEdGaWJHVnBibU5wWkdWdWRERTNNell6TmpBME16VTVOak09MTczNjM2MDQzNjgwMQ==","numberFormat":{"customFormat":false}}],"showHeader":true,"wrapTitle":false,"showLoadingIndicator":false,"showHeaderSeparator":false,"contextMenuActions":[],"headingLevel":2,"limit":10,"columnLimit":0,"maxCharLimit":40,"columnPreferenceKey":"","showPersonalization":false,"hideDotwalk":false,"showColumnReorder":true,"showColumnGrouping":true,"showColumnResizing":true,"showColumnFiltering":false,"showColumnSorting":true,"parFilter":"","allowAdditionalGroupByPerMetric":false,"parFilterConfig":[],"groupBy":[],"sortByOrder":"ORDERBY","followFilters":true,"showFilterIcon":true,"enableRealTimeUpdate":false,"enableDrilldown":true,"enableCustomEmptyState":false,"emptyStateIllustration":"no-data","emptyStateHeading":"No data available.","emptyStateHeadingLevel":3,"emptyStateContent":"There are no scores available for the selected criteria. Contact your admin for more info.","emptyStateAlignment":"vertical-centered","groupByField":"","showLinks":true,"wrapCellContent":"useLineBreaksUserPref","showViewAll":false,"showInlineEditing":true,"allowListPagination":true,"lineClamp":1,"headerTitleAlignment":"start","showBorder":true,"showExportOption":true,"dataSources":[{"isDatabaseView":false,"allowRealTime":true,"label":"Outage Impact","sourceType":"table","tableOrViewName":"x_snc_telecom_op_0_outage_impact","filterQuery":"impact_status=affected^ORimpact_status=under_investigation","preferredVisualizations":["d24d53f60350de7a652caf3188a46ed2"],"id":"dGFibGV4X3NuY190ZWxlY29tX29wXzBfb3V0YWdlX2ltcGFjdDE3OTY4MDg4NjUyNDc=","dataCategories":["trend","group","simple"]}],"filterConfigurations":"@state.parFilters","bareBorder":false,"additionalGroupByConfig":[],"showAdditionalGroupBySelector":false,"description":"Live list of affected customers, circuits and outages with impact status and detection time.","componentId":"684zl26n","table":"x_snc_telecom_op_0_outage_impact","sortBy":null,"columns":"circuit,customer,impact_detected_at,impact_id,impact_status,outage"}</component_props>
+        <h>21</h>
+        <name>NOC – Customer Impact</name>
+        <required_translations>[{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.9762d36d8d8913107f44e70b43b0618d","message":"Live list of affected customers, circuits and outages with impact status and detection time."},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.9762d36d8d8913107f44e70b43b0618d","message":"No data available."},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.9762d36d8d8913107f44e70b43b0618d","message":"There are no scores available for the selected criteria. Contact your admin for more info."},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.9762d36d8d8913107f44e70b43b0618d","message":"Live list of affected customers, circuits and outages with impact status and detection time."},{"comment":"","code":"PAR_DASHBOARD.308d3aa18d0913107f44e70b43b06153.9762d36d8d8913107f44e70b43b0618d","message":"Outage Impact"}]</required_translations>
+        <stored_component display_value="NOC – Customer Impact">bec1dfe98d8913107f44e70b43b0612c</stored_component>
+        <sys_class_name>par_dashboard_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 09:36:29</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>9762d36d8d8913107f44e70b43b0618d</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>NOC – Customer Impact</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>par_dashboard_widget_9762d36d8d8913107f44e70b43b0618d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 08:12:36</sys_updated_on>
+        <visualization/>
+        <w>6</w>
+        <widget_props/>
+        <x>6</x>
+        <y>64</y>
+    </par_dashboard_widget>
+</record_update>

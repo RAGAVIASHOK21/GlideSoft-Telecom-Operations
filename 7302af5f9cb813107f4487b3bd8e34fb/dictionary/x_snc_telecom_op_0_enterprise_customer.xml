@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="0f83e3939cf813107f4487b3bd8e3464" label="Enterprise Customer" max_length="40" name="x_snc_telecom_op_0_enterprise_customer" type="collection">
+        <element label="Contact Number" max_length="40" name="contact_number" type="string"/>
+        <element choice="1" label="Contract Type" mandatory="true" max_length="40" name="contract_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Managed Service" sequence="3" value="managed_service"/>
+                <element inactive_on_update="false" label="Long Term" sequence="1" value="long_term"/>
+                <element inactive_on_update="false" label="Fixed Term" sequence="0" value="fixed_term"/>
+                <element inactive_on_update="false" label="Pay As You Go" sequence="2" value="pay_as_you_go"/>
+            </choice>
+        </element>
+        <element label="SLA Credit Percentage" max_length="38" name="sla_credit_percentage" type="decimal"/>
+        <element display="true" label="Customer Name" mandatory="true" max_length="40" name="customer_name" type="string"/>
+        <element label="Contact Email" mandatory="true" max_length="40" name="contact_email" type="string"/>
+        <element label="Customer ID" mandatory="true" max_length="40" name="customer_id" type="string"/>
+        <element label="SLA Response Hours" mandatory="true" max_length="40" name="sla_response_hours" type="integer"/>
+        <element label="SLA Resolution Hours" mandatory="true" max_length="40" name="sla_resolution_hours" type="integer"/>
+        <element label="Industry" max_length="40" name="industry" type="string"/>
+        <index name="index" unique="true">
+            <element name="customer_id"/>
+        </index>
+    </element>
+</database>

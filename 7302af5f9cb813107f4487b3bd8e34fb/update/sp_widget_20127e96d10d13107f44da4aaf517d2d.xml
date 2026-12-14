@@ -1,0 +1,1547 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[
+api.controller = function($scope, spUtil) {
+
+    var c = this;
+
+    c.loading = false;
+    c.searching = false;
+    c.term = '';
+
+    // Refresh the current workspace view
+    c.refresh = function() {
+
+        if (c.loading) {
+            return;
+        }
+
+        c.loading = true;
+
+        c.server.refresh().then(function(response) {
+
+            if (response && response.data) {
+                c.data = response.data;
+            }
+
+            spUtil.addInfoMessage('Workspace refreshed.');
+
+        }).catch(function(error) {
+
+            spUtil.addErrorMessage(
+                'Unable to refresh the workspace.'
+            );
+
+        }).finally(function() {
+
+            c.loading = false;
+
+        });
+    };
+
+
+    // Search enterprise customers
+    c.searchCustomer = function() {
+
+        var term = (c.term || '').trim();
+
+        if (term.length < 2) {
+
+            spUtil.addErrorMessage(
+                'Enter at least two characters to search.'
+            );
+
+            return;
+        }
+
+        if (c.searching) {
+            return;
+        }
+
+        c.searching = true;
+
+        c.server.get({
+
+            action: 'customer_search',
+            term: term,
+            view: 'customer'
+
+        }).then(function(response) {
+
+            if (response && response.data) {
+                c.data = response.data;
+            }
+
+        }).catch(function(error) {
+
+            spUtil.addErrorMessage(
+                'Customer search failed.'
+            );
+
+        }).finally(function() {
+
+            c.searching = false;
+
+        });
+    };
+
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>
+.to-shell {
+  padding: 24px;
+  color: #172b4d;
+  background: #f4f7fb;
+  min-height: 75vh;
+  font-family: Arial, sans-serif;
+}
+
+.to-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.to-heading h1 {
+  font-size: 27px;
+  font-weight: 700;
+  margin: 5px 0;
+}
+
+.to-heading p,
+.to-muted {
+  color: #64748b;
+}
+
+.to-eyebrow {
+  color: #2876c7;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.to-refresh,
+.to-search button {
+  background: #1267b1;
+  border: 0;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.to-refresh:hover,
+.to-search button:hover {
+  background: #0d4f8c;
+}
+
+.to-refresh:disabled,
+.to-search button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.to-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(140px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.to-metric,
+.to-panel {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 18px;
+  box-shadow: 0 2px 8px rgba(20, 45, 75, 0.04);
+}
+
+.to-metric span,
+.to-metric small {
+  display: block;
+  color: #64748b;
+}
+
+.to-metric strong {
+  display: block;
+  font-size: 29px;
+  margin: 10px 0 5px;
+  color: #123e68;
+}
+
+.to-metric small {
+  font-size: 11px;
+}
+
+.to-panel {
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.to-panel h2 {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.to-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.to-panel-head a {
+  color: #1267b1;
+  white-space: nowrap;
+}
+
+.to-table {
+  margin-top: 16px;
+  width: 100%;
+  font-size: 13px;
+  background: white;
+}
+
+.to-table th {
+  background: #f1f5f9;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.to-table td,
+.to-table th {
+  padding: 11px;
+  border-bottom: 1px solid #e5eaf0;
+  vertical-align: middle;
+}
+
+.to-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.to-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.to-shortcuts a {
+  padding: 18px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #145b96;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.to-shortcuts a:hover {
+  background: #eef6ff;
+}
+
+.to-search {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.to-search input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.to-search input:focus {
+  outline: none;
+  border-color: #1267b1;
+  box-shadow: 0 0 0 2px rgba(18, 103, 177, 0.12);
+}
+
+.to-note,
+.to-error,
+.to-empty {
+  padding: 12px;
+  margin-top: 14px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1e4e79;
+}
+
+.to-error {
+  background: #fff1f0;
+  color: #a12622;
+}
+
+.to-empty {
+  background: #f8fafc;
+  text-align: center;
+  color: #64748b;
+}
+
+@media (max-width: 1100px) {
+  .to-metrics {
+    grid-template-columns: repeat(3, minmax(140px, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .to-metrics {
+    grid-template-columns: repeat(2, minmax(140px, 1fr));
+  }
+
+  .to-shortcuts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .to-shell {
+    padding: 12px;
+  }
+
+  .to-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .to-heading h1 {
+    font-size: 21px;
+  }
+
+  .to-metrics,
+  .to-shortcuts {
+    grid-template-columns: 1fr;
+  }
+
+  .to-search {
+    flex-direction: column;
+  }
+
+  .to-search button {
+    width: 100%;
+  }
+
+  .to-panel {
+    padding: 13px;
+  }
+}
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description>Telecom Operations workspace views</description>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>to-workspace</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>TO Workspace</name>
+        <option_schema>[&#13;
+  {&#13;
+    "name": "view",&#13;
+    "section": "Presentation",&#13;
+    "default_value": "dashboard",&#13;
+    "label": "View",&#13;
+    "type": "string"&#13;
+  }&#13;
+]</option_schema>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[
+(function () {
+
+    // =====================================================
+    // TABLE CONFIGURATION
+    // =====================================================
+
+    var T = {
+
+        outage: 'x_snc_telecom_op_0_network_outage',
+
+        impact: 'x_snc_telecom_op_0_outage_impact',
+
+        site: 'x_snc_telecom_op_0_network_site',
+
+        element: 'x_snc_telecom_op_0_network_element',
+
+        circuit: 'x_snc_telecom_op_0_network_circuit',
+
+        customer: 'x_snc_telecom_op_0_enterprise_customer',
+
+        alarm: 'x_snc_telecom_op_0_network_alarm',
+
+        // Verify generated table name in System Definition > Tables
+        dispatch: 'x_snc_telecom_op_0_network_dispatch_task',
+
+        // Verify generated table name in System Definition > Tables
+        sla: 'x_snc_telecom_op_0_network_sla_tracker',
+
+        // Confirmed table name from TelecomCommunicationUtil
+        communication: 'x_snc_telecom_op_0_network_customer_communication',
+
+        incident: 'incident'
+    };
+
+
+    // =====================================================
+    // FIELD CONFIGURATION
+    // =====================================================
+
+    var F = {
+
+        outage: {
+            id: 'outage_id',
+            site: 'site',
+            status: 'status',
+            priority: 'priority',
+            start: 'start_time',
+            description: 'short_description',
+            incident: 'incident'
+        },
+
+        impact: {
+            outage: 'outage',
+            circuit: 'circuit',
+            customer: 'customer',
+            status: 'impact_status',
+            detected: 'detected_at'
+        },
+
+        dispatch: {
+            outage: 'related_outage',
+            engineer: 'assigned_engineer',
+            priority: 'priority',
+            location: 'location',
+            description: 'task_description',
+            assigned: 'assignment_time',
+            status: 'work_status'
+        },
+
+        sla: {
+            outage: 'outage',
+            impact: 'outage_impact',
+            customer: 'customer',
+            responseTarget: 'response_target_hours',
+            resolutionTarget: 'resolution_target_hours',
+            responseStatus: 'response_status',
+            resolutionStatus: 'resolution_status',
+            responseDue: 'response_due',
+            resolutionDue: 'resolution_due'
+        },
+
+        communication: {
+            id: 'communication_id',
+            outage: 'outage',
+            customer: 'customer',
+            type: 'communication_type',
+            subject: 'subject',
+            status: 'status',
+            generated: 'generated_at'
+        }
+
+    };
+
+
+    // =====================================================
+    // INITIALIZE RESPONSE
+    // =====================================================
+
+    data.title = 'Telecom Operations';
+
+    data.error = '';
+
+    data.rows = [];
+
+    data.metrics = {
+
+        activeOutages: 0,
+        impacts: 0,
+        openDispatch: 0,
+        responseBreaches: 0,
+        resolutionBreaches: 0,
+        alarms: 0
+
+    };
+
+    data.user = gs.getUserDisplayName();
+
+    data.searched = false;
+
+
+    // =====================================================
+    // DETERMINE CURRENT VIEW
+    // =====================================================
+
+    var requestedView = 'dashboard';
+
+    if (input && input.view) {
+
+        requestedView = input.view;
+
+    } else if (options && options.view) {
+
+        requestedView = options.view;
+
+    }
+
+    var allowedViews = [
+
+        'dashboard',
+        'outages',
+        'impacts',
+        'dispatch',
+        'sla',
+        'communications',
+        'customer'
+
+    ];
+
+    if (allowedViews.indexOf(requestedView) === -1) {
+
+        requestedView = 'dashboard';
+
+    }
+
+    data.view = requestedView;
+
+
+    // =====================================================
+    // TABLE VALIDATION
+    // =====================================================
+
+    function validTable(name) {
+
+        if (!name) {
+            return false;
+        }
+
+        var gr = new GlideRecordSecure(name);
+
+        return gr.isValid();
+
+    }
+
+
+    // =====================================================
+    // SAFE FIELD ACCESS
+    // =====================================================
+
+    function display(gr, field) {
+
+        if (!gr.isValidField(field)) {
+            return '';
+        }
+
+        return gr.getDisplayValue(field) || '';
+
+    }
+
+
+    function value(gr, field) {
+
+        if (!gr.isValidField(field)) {
+            return '';
+        }
+
+        return gr.getValue(field) || '';
+
+    }
+
+
+    // =====================================================
+    // RECORD COUNT
+    // =====================================================
+
+    function count(table, query) {
+
+        if (!validTable(table)) {
+            return 0;
+        }
+
+        var gr = new GlideRecordSecure(table);
+
+        if (query) {
+            gr.addEncodedQuery(query);
+        }
+
+        gr.query();
+
+        return gr.getRowCount();
+
+    }
+
+
+    // =====================================================
+    // BUILD TABLE ROW
+    // =====================================================
+
+    function addRow(gr, fields) {
+
+        var row = {
+
+            sys_id: gr.getUniqueValue(),
+
+            fields: []
+
+        };
+
+        for (var i = 0; i < fields.length; i++) {
+
+            var field = fields[i];
+
+            var fieldValue =
+                display(gr, field.name) ||
+                value(gr, field.name) ||
+                '—';
+
+            row.fields.push({
+
+                label: field.label,
+
+                value: fieldValue
+
+            });
+
+        }
+
+        data.rows.push(row);
+
+    }
+
+
+    // =====================================================
+    // GENERIC RECORD LIST
+    // =====================================================
+
+    function list(table, query, fields, limit) {
+
+        if (!validTable(table)) {
+
+            data.error =
+                'The configured table is unavailable: ' + table;
+
+            return;
+
+        }
+
+        var gr = new GlideRecordSecure(table);
+
+        if (query) {
+            gr.addEncodedQuery(query);
+        }
+
+        gr.orderByDesc('sys_updated_on');
+
+        gr.setLimit(limit || 50);
+
+        gr.query();
+
+        while (gr.next()) {
+
+            addRow(gr, fields);
+
+        }
+
+    }
+
+
+    // =====================================================
+    // 1. OPERATIONS DASHBOARD
+    // =====================================================
+
+    if (data.view === 'dashboard') {
+
+        data.metrics.activeOutages = count(
+
+            T.outage,
+
+            'statusNOT INresolved,closed'
+
+        );
+
+        data.metrics.impacts = count(
+
+            T.impact,
+
+            ''
+
+        );
+
+        data.metrics.openDispatch = count(
+
+            T.dispatch,
+
+            'work_statusNOT INcompleted,cancelled'
+
+        );
+
+        data.metrics.responseBreaches = count(
+
+            T.sla,
+
+            'response_status=breached'
+
+        );
+
+        data.metrics.resolutionBreaches = count(
+
+            T.sla,
+
+            'resolution_status=breached'
+
+        );
+
+        data.metrics.alarms = count(
+
+            T.alarm,
+
+            ''
+
+        );
+
+
+        // Active outage list
+
+        list(
+
+            T.outage,
+
+            'statusNOT INresolved,closed',
+
+            [
+
+                {
+                    label: 'Outage',
+                    name: F.outage.id
+                },
+
+                {
+                    label: 'Site',
+                    name: F.outage.site
+                },
+
+                {
+                    label: 'Priority',
+                    name: F.outage.priority
+                },
+
+                {
+                    label: 'Status',
+                    name: F.outage.status
+                },
+
+                {
+                    label: 'Started',
+                    name: F.outage.start
+                }
+
+            ],
+
+            8
+
+        );
+
+    }
+
+
+    // =====================================================
+    // 2. MAJOR INCIDENTS / OUTAGES
+    // =====================================================
+
+    if (data.view === 'outages') {
+
+        list(
+
+            T.outage,
+
+            '',
+
+            [
+
+                {
+                    label: 'Outage',
+                    name: F.outage.id
+                },
+
+                {
+                    label: 'Site',
+                    name: F.outage.site
+                },
+
+                {
+                    label: 'Priority',
+                    name: F.outage.priority
+                },
+
+                {
+                    label: 'Status',
+                    name: F.outage.status
+                },
+
+                {
+                    label: 'Started',
+                    name: F.outage.start
+                },
+
+                {
+                    label: 'Description',
+                    name: F.outage.description
+                },
+
+                {
+                    label: 'Incident',
+                    name: F.outage.incident
+                }
+
+            ],
+
+            100
+
+        );
+
+    }
+
+
+    // =====================================================
+    // 3. NETWORK AND CUSTOMER IMPACT
+    // =====================================================
+
+    if (data.view === 'impacts') {
+
+        list(
+
+            T.impact,
+
+            '',
+
+            [
+
+                {
+                    label: 'Outage',
+                    name: F.impact.outage
+                },
+
+                {
+                    label: 'Circuit',
+                    name: F.impact.circuit
+                },
+
+                {
+                    label: 'Customer',
+                    name: F.impact.customer
+                },
+
+                {
+                    label: 'Impact Status',
+                    name: F.impact.status
+                },
+
+                {
+                    label: 'Detected',
+                    name: F.impact.detected
+                }
+
+            ],
+
+            100
+
+        );
+
+    }
+
+
+    // =====================================================
+    // 4. FIELD DISPATCH
+    // =====================================================
+
+    if (data.view === 'dispatch') {
+
+        list(
+
+            T.dispatch,
+
+            '',
+
+            [
+
+                {
+                    label: 'Outage',
+                    name: F.dispatch.outage
+                },
+
+                {
+                    label: 'Engineer',
+                    name: F.dispatch.engineer
+                },
+
+                {
+                    label: 'Priority',
+                    name: F.dispatch.priority
+                },
+
+                {
+                    label: 'Location',
+                    name: F.dispatch.location
+                },
+
+                {
+                    label: 'Task',
+                    name: F.dispatch.description
+                },
+
+                {
+                    label: 'Assigned',
+                    name: F.dispatch.assigned
+                },
+
+                {
+                    label: 'Status',
+                    name: F.dispatch.status
+                }
+
+            ],
+
+            100
+
+        );
+
+    }
+
+
+    // =====================================================
+    // 5. SLA MONITORING
+    // =====================================================
+
+    if (data.view === 'sla') {
+
+        list(
+
+            T.sla,
+
+            '',
+
+            [
+
+                {
+                    label: 'Outage',
+                    name: F.sla.outage
+                },
+
+                {
+                    label: 'Customer',
+                    name: F.sla.customer
+                },
+
+                {
+                    label: 'Response Target (Hours)',
+                    name: F.sla.responseTarget
+                },
+
+                {
+                    label: 'Response Status',
+                    name: F.sla.responseStatus
+                },
+
+                {
+                    label: 'Response Due',
+                    name: F.sla.responseDue
+                },
+
+                {
+                    label: 'Resolution Target (Hours)',
+                    name: F.sla.resolutionTarget
+                },
+
+                {
+                    label: 'Resolution Status',
+                    name: F.sla.resolutionStatus
+                },
+
+                {
+                    label: 'Resolution Due',
+                    name: F.sla.resolutionDue
+                }
+
+            ],
+
+            100
+
+        );
+
+    }
+
+
+    // =====================================================
+    // 6. CUSTOMER COMMUNICATIONS
+    // =====================================================
+
+    if (data.view === 'communications') {
+
+        list(
+
+            T.communication,
+
+            '',
+
+            [
+
+                {
+                    label: 'Communication ID',
+                    name: F.communication.id
+                },
+
+                {
+                    label: 'Outage',
+                    name: F.communication.outage
+                },
+
+                {
+                    label: 'Customer',
+                    name: F.communication.customer
+                },
+
+                {
+                    label: 'Communication Type',
+                    name: F.communication.type
+                },
+
+                {
+                    label: 'Subject',
+                    name: F.communication.subject
+                },
+
+                {
+                    label: 'Status',
+                    name: F.communication.status
+                },
+
+                {
+                    label: 'Generated',
+                    name: F.communication.generated
+                }
+
+            ],
+
+            100
+
+        );
+
+    }
+
+
+    // =====================================================
+    // 7. CUSTOMER ENQUIRY
+    // =====================================================
+
+    if (data.view === 'customer') {
+
+        data.customerSearchEnabled = true;
+
+        if (input && input.action === 'customer_search') {
+
+            data.searched = true;
+
+            var term = (input.term || '').trim();
+
+            if (term.length < 2) {
+
+                data.error =
+                    'Enter at least two characters to search.';
+
+            } else if (!validTable(T.customer)) {
+
+                data.error =
+                    'The enterprise customer table is unavailable.';
+
+            } else {
+
+                var customer = new GlideRecordSecure(T.customer);
+
+                customer.addQuery(
+                    'customer_name',
+                    'CONTAINS',
+                    term
+                );
+
+                customer.orderBy('customer_name');
+
+                customer.setLimit(20);
+
+                customer.query();
+
+                while (customer.next()) {
+
+                    data.rows.push({
+
+                        sys_id: customer.getUniqueValue(),
+
+                        fields: [
+
+                            {
+                                label: 'Customer ID',
+                                value: value(customer, 'customer_id')
+                            },
+
+                            {
+                                label: 'Customer',
+                                value: display(customer, 'customer_name') ||
+                                    value(customer, 'customer_name')
+                            },
+
+                            {
+                                label: 'Industry',
+                                value: value(customer, 'industry')
+                            },
+
+                            {
+                                label: 'Contract',
+                                value: display(customer, 'contract_type')
+                            },
+
+                            {
+                                label: 'Response Target (Hours)',
+                                value: value(customer, 'sla_response_hours')
+                            },
+
+                            {
+                                label: 'Resolution Target (Hours)',
+                                value: value(customer, 'sla_resolution_hours')
+                            }
+
+                        ]
+
+                    });
+
+                }
+
+            }
+
+        }
+
+    }
+
+
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-11 15:11:28</sys_created_on>
+        <sys_id>20127e96d10d13107f44da4aaf517d2d</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>TO Workspace</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sp_widget_20127e96d10d13107f44da4aaf517d2d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 16:17:03</sys_updated_on>
+        <template><![CDATA[
+<div class="to-shell">
+
+  <!-- HEADER -->
+  <header class="to-heading">
+    <div>
+      <div class="to-eyebrow">NETWORK OPERATIONS</div>
+      <h1>{{c.data.title}}</h1>
+      <p>Monitor incidents, service impact, dispatch and SLA performance.</p>
+    </div>
+
+    <button class="to-refresh"
+            type="button"
+            ng-click="c.refresh()"
+            ng-disabled="c.loading">
+      <i class="fa fa-refresh" ng-class="{'fa-spin': c.loading}"></i>
+      {{c.loading ? 'Refreshing...' : 'Refresh'}}
+    </button>
+  </header>
+
+  <!-- ERROR MESSAGE -->
+  <div class="to-error" ng-if="c.data.error">
+    {{c.data.error}}
+  </div>
+
+  <!-- DASHBOARD -->
+  <section ng-if="c.data.view === 'dashboard'">
+
+    <div class="to-metrics">
+
+      <div class="to-metric">
+        <span>Active Outages</span>
+        <strong>{{c.data.metrics.activeOutages}}</strong>
+        <small>Not resolved or closed</small>
+      </div>
+
+      <div class="to-metric">
+        <span>Customer Impacts</span>
+        <strong>{{c.data.metrics.impacts}}</strong>
+        <small>Impact records</small>
+      </div>
+
+      <div class="to-metric">
+        <span>Open Dispatch Tasks</span>
+        <strong>{{c.data.metrics.openDispatch}}</strong>
+        <small>Not completed or cancelled</small>
+      </div>
+
+      <div class="to-metric">
+        <span>SLA Breaches</span>
+        <strong>
+          {{c.data.metrics.responseBreaches +
+            c.data.metrics.resolutionBreaches}}
+        </strong>
+        <small>
+          Response: {{c.data.metrics.responseBreaches}}
+          · Resolution: {{c.data.metrics.resolutionBreaches}}
+        </small>
+      </div>
+
+      <div class="to-metric">
+        <span>Network Alarms</span>
+        <strong>{{c.data.metrics.alarms}}</strong>
+        <small>Total alarm records</small>
+      </div>
+
+    </div>
+
+    <div class="to-panel">
+
+      <div class="to-panel-head">
+        <h2>Active Network Outages</h2>
+        <a href="?id=to_incidents">View all</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table to-table"
+               ng-if="c.data.rows.length">
+
+          <thead>
+            <tr>
+              <th ng-repeat="field in c.data.rows[0].fields">
+                {{field.label}}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr ng-repeat="row in c.data.rows track by row.sys_id">
+              <td ng-repeat="field in row.fields">
+                {{field.value}}
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+        <div class="to-empty" ng-if="!c.data.rows.length">
+          No active outages found.
+        </div>
+      </div>
+
+    </div>
+
+    <div class="to-shortcuts">
+      <a href="?id=to_impact">Network Impact</a>
+      <a href="?id=to_dispatch">Field Dispatch</a>
+      <a href="?id=to_sla">SLA Monitoring</a>
+      <a href="?id=to_communications">Communications</a>
+    </div>
+
+  </section>
+
+  <!-- OUTAGES -->
+  <section ng-if="c.data.view === 'outages'">
+
+    <div class="to-panel">
+
+      <h2>Major Incidents & Network Outages</h2>
+
+      <p class="to-muted">
+        Outages generated by the alarm correlation workflow.
+      </p>
+
+      <div class="table-responsive">
+        <table class="table to-table"
+               ng-if="c.data.rows.length">
+
+          <thead>
+            <tr>
+              <th ng-repeat="field in c.data.rows[0].fields">
+                {{field.label}}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr ng-repeat="row in c.data.rows track by row.sys_id">
+              <td ng-repeat="field in row.fields">
+                {{field.value}}
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+        <div class="to-empty" ng-if="!c.data.rows.length">
+          No outage records found.
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- CUSTOMER IMPACT -->
+  <section ng-if="c.data.view === 'impacts'">
+
+    <div class="to-panel">
+
+      <h2>Network & Customer Impact</h2>
+
+      <p class="to-muted">
+        Affected circuits and enterprise customers linked to outages.
+      </p>
+
+      <div class="table-responsive">
+        <table class="table to-table"
+               ng-if="c.data.rows.length">
+
+          <thead>
+            <tr>
+              <th ng-repeat="field in c.data.rows[0].fields">
+                {{field.label}}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr ng-repeat="row in c.data.rows track by row.sys_id">
+              <td ng-repeat="field in row.fields">
+                {{field.value}}
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+        <div class="to-empty" ng-if="!c.data.rows.length">
+          No customer impact records found.
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- FIELD DISPATCH -->
+  <section ng-if="c.data.view === 'dispatch'">
+
+    <div class="to-panel">
+
+      <h2>Field Dispatch & Restoration</h2>
+
+      <p class="to-muted">
+        Engineer assignments and restoration task progress.
+      </p>
+
+      <div class="table-responsive">
+        <table class="table to-table"
+               ng-if="c.data.rows.length">
+
+          <thead>
+            <tr>
+              <th ng-repeat="field in c.data.rows[0].fields">
+                {{field.label}}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr ng-repeat="row in c.data.rows track by row.sys_id">
+              <td ng-repeat="field in row.fields">
+                {{field.value}}
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+        <div class="to-empty" ng-if="!c.data.rows.length">
+          No dispatch tasks found.
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- SLA -->
+  <section ng-if="c.data.view === 'sla'">
+
+    <div class="to-panel">
+
+      <h2>SLA Monitoring</h2>
+
+      <p class="to-muted">
+        Response and resolution targets, deadlines and breach states.
+      </p>
+
+      <div class="table-responsive">
+        <table class="table to-table"
+               ng-if="c.data.rows.length">
+
+          <thead>
+            <tr>
+              <th ng-repeat="field in c.data.rows[0].fields">
+                {{field.label}}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr ng-repeat="row in c.data.rows track by row.sys_id">
+              <td ng-repeat="field in row.fields">
+                {{field.value}}
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+        <div class="to-empty" ng-if="!c.data.rows.length">
+          No SLA tracker records found.
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- COMMUNICATIONS -->
+  <section ng-if="c.data.view === 'communications'">
+
+    <div class="to-panel">
+
+      <h2>Customer Communications</h2>
+
+      <p class="to-muted">
+        AI-generated customer updates and communication approval status.
+      </p>
+
+      <div class="table-responsive">
+        <table class="table to-table"
+               ng-if="c.data.rows.length">
+
+          <thead>
+            <tr>
+              <th ng-repeat="field in c.data.rows[0].fields">
+                {{field.label}}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr ng-repeat="row in c.data.rows track by row.sys_id">
+              <td ng-repeat="field in row.fields">
+                {{field.value}}
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+        <div class="to-empty" ng-if="!c.data.rows.length">
+          No customer communication records found.
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- CUSTOMER ENQUIRY -->
+  <section ng-if="c.data.view === 'customer'">
+
+    <div class="to-panel">
+
+      <h2>Customer Enquiry</h2>
+
+      <p class="to-muted">
+        Search the enterprise customer directory.
+      </p>
+
+      <form ng-submit="c.searchCustomer()">
+
+        <div class="to-search">
+
+          <input type="text"
+                 ng-model="c.term"
+                 placeholder="Enter customer name..."
+                 autocomplete="off" />
+
+          <button type="submit"
+                  ng-disabled="c.searching || !c.term">
+            {{c.searching ? 'Searching...' : 'Search'}}
+          </button>
+
+        </div>
+
+      </form>
+
+      <div class="table-responsive">
+        <table class="table to-table"
+               ng-if="c.data.rows.length">
+
+          <thead>
+            <tr>
+              <th ng-repeat="field in c.data.rows[0].fields">
+                {{field.label}}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr ng-repeat="row in c.data.rows track by row.sys_id">
+              <td ng-repeat="field in row.fields">
+                {{field.value}}
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+
+      <div class="to-empty"
+           ng-if="c.data.searched && !c.data.rows.length">
+        No matching customers found.
+      </div>
+
+      <div class="to-note" ng-if="!c.data.searched">
+        Enter a customer name to search the enterprise customer directory.
+      </div>
+
+      <div class="to-note">
+        This is a customer directory search, not a live AI chatbot.
+        Virtual Agent / Now Assist integration is separate.
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

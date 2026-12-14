@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="0752ef9f9cb813107f4487b3bd8e3447" label="Network Site" max_length="40" name="x_snc_telecom_op_0_network_site" type="collection">
+        <element label="Address" max_length="40" name="address" type="string"/>
+        <element label="Longitude" max_length="38" name="longitude" type="decimal"/>
+        <element choice="1" label="Region" mandatory="true" max_length="40" name="region" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="North" sequence="0" value="north"/>
+                <element inactive_on_update="false" label="Central" sequence="4" value="central"/>
+                <element inactive_on_update="false" label="West" sequence="3" value="west"/>
+                <element inactive_on_update="false" label="East" sequence="2" value="east"/>
+                <element inactive_on_update="false" label="South" sequence="1" value="south"/>
+            </choice>
+        </element>
+        <element display="true" label="Site ID" mandatory="true" max_length="40" name="site_id" type="string"/>
+        <element label="Site Name" mandatory="true" max_length="40" name="site_name" type="string"/>
+        <element label="Latitude" max_length="38" name="latitude" type="decimal"/>
+        <element choice="1" label="Operational Status" mandatory="true" max_length="40" name="operational_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Maintenance" sequence="1" value="maintenance"/>
+                <element inactive_on_update="false" label="Inactive" sequence="2" value="inactive"/>
+                <element inactive_on_update="false" label="Active" sequence="0" value="active"/>
+            </choice>
+        </element>
+        <element choice="1" label="Site Type" mandatory="true" max_length="40" name="site_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Data Centre" sequence="2" value="data_centre"/>
+                <element inactive_on_update="false" label="Cell Site" sequence="0" value="cell_site"/>
+                <element inactive_on_update="false" label="Fibre Hub" sequence="1" value="fibre_hub"/>
+            </choice>
+        </element>
+        <index name="index" unique="true">
+            <element name="site_id"/>
+        </index>
+    </element>
+</database>

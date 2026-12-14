@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_documentation element="channel" label="Channel" language="en" table="x_snc_telecom_op_0_network_customer_communication">
+        <sys_documentation action="INSERT_OR_UPDATE">
+            <element>channel</element>
+            <help/>
+            <hint/>
+            <label>Channel</label>
+            <language>en</language>
+            <name>x_snc_telecom_op_0_network_customer_communication</name>
+            <plural>Channels</plural>
+            <sys_class_name>sys_documentation</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-12 03:57:14</sys_created_on>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>Channel</sys_name>
+            <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+            <sys_update_name>sys_documentation_x_snc_telecom_op_0_network_customer_communication_channel_en</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-12 03:57:14</sys_updated_on>
+            <url/>
+            <url_target/>
+        </sys_documentation>
+    </sys_documentation>
+</record_update>

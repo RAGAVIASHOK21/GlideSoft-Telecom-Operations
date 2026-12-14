@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_documentation element="site_type" label="Site Type" language="en" table="x_snc_telecom_op_0_network_site">
+        <sys_documentation action="INSERT_OR_UPDATE">
+            <element>site_type</element>
+            <help/>
+            <hint/>
+            <label>Site Type</label>
+            <language>en</language>
+            <name>x_snc_telecom_op_0_network_site</name>
+            <plural/>
+            <sys_class_name>sys_documentation</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-02 12:02:05</sys_created_on>
+            <sys_mod_count>3</sys_mod_count>
+            <sys_name>Site Type</sys_name>
+            <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+            <sys_update_name>sys_documentation_x_snc_telecom_op_0_network_site_site_type_en</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-02 12:02:08</sys_updated_on>
+            <url/>
+            <url_target/>
+        </sys_documentation>
+    </sys_documentation>
+</record_update>

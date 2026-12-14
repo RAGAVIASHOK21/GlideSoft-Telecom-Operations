@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_snc_telecom_op_0.TelecomDemoSimulator</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>TelecomDemoSimulator</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[
+var TelecomDemoSimulator = Class.create();
+
+TelecomDemoSimulator.prototype = {
+    initialize: function() {},
+
+    simulate: function() {
+        var ALARM = 'x_snc_telecom_op_0_network_alarm';
+        var SITE = 'x_snc_telecom_op_0_network_site';
+        var ELEMENT = 'x_snc_telecom_op_0_network_element';
+
+        // Find SITE-002
+        var site = new GlideRecord(SITE);
+        site.addQuery('site_id', 'SITE-002');
+        site.setLimit(1);
+        site.query();
+
+        if (!site.next()) {
+            return {
+                success: false,
+                message: 'SITE-002 was not found.'
+            };
+        }
+
+        // Find NE-003
+        var element = new GlideRecord(ELEMENT);
+        element.addQuery('element_id', 'NE-003');
+        element.setLimit(1);
+        element.query();
+
+        if (!element.next()) {
+            return {
+                success: false,
+                message: 'NE-003 was not found.'
+            };
+        }
+
+        // Resolve Alarm Type values from actual choices
+        function getChoiceValue(label) {
+            var choice = new GlideRecord('sys_choice');
+            choice.addQuery('name', ALARM);
+            choice.addQuery('element', 'alarm_type');
+            choice.addQuery('label', label);
+            choice.addQuery('inactive', false);
+            choice.setLimit(1);
+            choice.query();
+
+            if (choice.next()) {
+                return choice.getValue('value');
+            }
+            return '';
+        }
+
+        var linkDown = getChoiceValue('Link Down');
+        var signalDegradation = getChoiceValue('Signal Degradation');
+
+        if (!linkDown || !signalDegradation) {
+            return {
+                success: false,
+                message: 'Could not find the required Alarm Type choice values.'
+            };
+        }
+
+        var siteId = site.getUniqueValue();
+        var elementId = element.getUniqueValue();
+
+        // Generate unique alarm ID
+        function createAlarmId() {
+            return 'ALM-' +
+                gs.generateGUID().substring(0, 8).toUpperCase();
+        }
+
+        // Insert one alarm
+        function insertAlarm(alarmType, severity, minutesAgo) {
+            var alarm = new GlideRecord(ALARM);
+            alarm.initialize();
+
+            var received = new GlideDateTime();
+            received.addSeconds(-minutesAgo * 60);
+
+            alarm.setValue('alarm_id', createAlarmId());
+            alarm.setValue('alarm_type', alarmType);
+            alarm.setValue('severity', severity);
+            alarm.setValue('site', siteId);
+            alarm.setValue('network_element', elementId);
+            alarm.setValue('received_time', received.getValue());
+            alarm.setValue('processing_status', 'new');
+
+            var sysId = alarm.insert();
+
+            return {
+                alarmId: alarm.getValue('alarm_id'),
+                sysId: sysId
+            };
+        }
+
+        // Insert first alarm before second alarm
+        var first = insertAlarm(linkDown, 'critical', 1);
+
+        if (!first.sysId) {
+            return {
+                success: false,
+                message: 'First alarm insertion failed. Second alarm was not inserted.'
+            };
+        }
+
+        var second = insertAlarm(
+            signalDegradation,
+            'major',
+            0
+        );
+
+        if (!second.sysId) {
+            return {
+                success: false,
+                partialFailure: true,
+                firstAlarm: first,
+                message: 'First alarm inserted, but second alarm insertion failed.'
+            };
+        }
+
+        return {
+            success: true,
+            message: 'Both demo alarms were inserted successfully.',
+            firstAlarm: first,
+            secondAlarm: second
+        };
+    },
+
+    type: 'TelecomDemoSimulator'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 15:03:47</sys_created_on>
+        <sys_id>bdaa1039614113107f445225b7ef4df1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>TelecomDemoSimulator</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_script_include_bdaa1039614113107f445225b7ef4df1</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 15:03:47</sys_updated_on>
+    </sys_script_include>
+</record_update>

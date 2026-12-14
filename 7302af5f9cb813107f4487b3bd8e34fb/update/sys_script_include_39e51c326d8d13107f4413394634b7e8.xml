@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_snc_telecom_op_0.TelecomCommunicationUtil</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>TelecomCommunicationUtil</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var TelecomCommunicationUtil = Class.create();
+
+TelecomCommunicationUtil.prototype = {
+
+    initialize: function() {
+
+        // TABLE CONFIGURATION
+        this.OUTAGE_TABLE   = 'x_snc_telecom_op_0_network_outage';
+        this.IMPACT_TABLE   = 'x_snc_telecom_op_0_outage_impact';
+        this.CUSTOMER_TABLE = 'x_snc_telecom_op_0_enterprise_customer';
+        this.COMM_TABLE     = 'x_snc_telecom_op_0_network_customer_communication';
+
+        // Communication table field (the skill input is update_type)
+        this.TYPE_FIELD = 'communication_type';
+
+        // NOW ASSIST CONFIGURATION (from the generated deployment script)
+        this.CAPABILITY_ID   = '597c21e6108113107f44c51e30f68831';
+        this.SKILL_CONFIG_ID = '8e7c21e6108113107f44c51e30f688aa';
+
+        // STORED CHOICE VALUES - verify against the outage status choices
+        this.RESOLVED_STATES = ['resolved', 'closed'];
+        this.CLOSED_STATES   = ['closed'];
+
+        this.VALID_TYPES = [
+            'initial',
+            'etr_update',
+            'restoration',
+            'final'
+        ];
+
+        this.DEBUG = true; // set to false once testing is complete
+    },
+
+
+    // ==========================================
+    // 1. GENERATE COMMUNICATIONS FOR AN OUTAGE
+    // ==========================================
+
+    generateForOutage: function(outageId, updateType) {
+
+        updateType = updateType || 'initial';
+
+        var outage = new GlideRecord(this.OUTAGE_TABLE);
+
+        if (!outage.get(outageId)) {
+            return {
+                success: false,
+                message: 'Outage not found.'
+            };
+        }
+
+        var validation = this._validate(outage, updateType);
+
+        if (!validation.success)
+            return validation;
+
+        var impacts = new GlideRecord(this.IMPACT_TABLE);
+
+        impacts.addQuery('outage', outageId);
+        impacts.query();
+
+        var created = 0;
+        var skipped = 0;
+        var failed = 0;
+        var seen = {};
+
+        while (impacts.next()) {
+
+            var customerId = impacts.getValue('customer');
+
+            if (!customerId || seen[customerId]) {
+                skipped++;
+                continue;
+            }
+
+            seen[customerId] = true;
+
+            var result = this._generateOne(
+                outage,
+                customerId,
+                updateType,
+                impacts.getUniqueValue()
+            );
+
+            if (result.skipped) {
+                skipped++;
+            } else if (result.success) {
+                created++;
+            } else {
+                failed++;
+            }
+        }
+
+        return {
+            success: failed === 0,
+            created: created,
+            skipped: skipped,
+            failed: failed,
+            message: 'Drafts created: ' + created +
+                ', skipped: ' + skipped +
+                ', failed: ' + failed
+        };
+    },
+
+
+    // ==========================================
+    // 2. BUSINESS RULE ENTRY POINTS
+    // ==========================================
+
+    generateRestorationUpdates: function(outageId) {
+
+        return this.generateForOutage(outageId, 'restoration');
+    },
+
+    generateFinalUpdates: function(outageId) {
+
+        return this.generateForOutage(outageId, 'final');
+    },
+
+
+    // ==========================================
+    // 3. GENERATE FOR ONE CUSTOMER
+    // ==========================================
+
+    generate: function(outageId, customerId, updateType) {
+
+        updateType = updateType || 'initial';
+
+        var outage = new GlideRecord(this.OUTAGE_TABLE);
+
+        if (!outage.get(outageId)) {
+            return {
+                success: false,
+                message: 'Outage not found.'
+            };
+        }
+
+        var validation = this._validate(outage, updateType);
+
+        if (!validation.success)
+            return validation;
+
+        if (!customerId) {
+            return {
+                success: false,
+                message: 'Customer reference is required.'
+            };
+        }
+
+        return this._generateOne(outage, customerId, updateType, '');
+    },
+
+
+    // ==========================================
+    // 4. VALIDATE REQUEST
+    // ==========================================
+
+    _validate: function(outage, updateType) {
+
+        if (this.VALID_TYPES.indexOf(updateType) < 0) {
+            return {
+                success: false,
+                message: 'Invalid communication type: ' + updateType
+            };
+        }
+
+        var status = outage.getValue('status');
+
+        if (
+            updateType === 'restoration' &&
+            this.RESOLVED_STATES.indexOf(status) < 0
+        ) {
+            return {
+                success: false,
+                message:
+                    'Restoration updates are allowed only ' +
+                    'for resolved or closed outages.'
+            };
+        }
+
+        if (
+            updateType === 'final' &&
+            this.CLOSED_STATES.indexOf(status) < 0
+        ) {
+            return {
+                success: false,
+                message: 'Final updates are allowed only for closed outages.'
+            };
+        }
+
+        return {
+            success: true
+        };
+    },
+
+
+    // ==========================================
+    // 5. DUPLICATE DETECTION
+    // ==========================================
+
+    _duplicateExists: function(outageId, customerId, updateType) {
+
+        // ETR updates can be generated repeatedly.
+        if (updateType === 'etr_update')
+            return false;
+
+        var gr = new GlideRecord(this.COMM_TABLE);
+
+        gr.addQuery('outage', outageId);
+        gr.addQuery('customer', customerId);
+        gr.addQuery(this.TYPE_FIELD, updateType);
+        gr.addQuery('status', '!=', 'cancelled');
+
+        gr.setLimit(1);
+        gr.query();
+
+        return gr.hasNext();
+    },
+
+
+    // ==========================================
+    // 6. REQUIRED FIELD VALIDATION
+    // ==========================================
+
+    _validateSchema: function(gr) {
+
+        var requiredFields = [
+            'communication_id',
+            'outage',
+            'customer',
+            this.TYPE_FIELD,
+            'subject',
+            'message',
+            'status'
+        ];
+
+        for (var i = 0; i < requiredFields.length; i++) {
+
+            if (!gr.isValidField(requiredFields[i])) {
+                throw new Error(
+                    'Communication table is missing field: ' +
+                    requiredFields[i]
+                );
+            }
+        }
+    },
+
+
+    // ==========================================
+    // 7. GENERATE ONE COMMUNICATION
+    // ==========================================
+
+    _generateOne: function(outage, customerId, updateType, impactId) {
+
+        try {
+
+            var outageId = outage.getUniqueValue();
+
+            // Duplicate check
+            if (this._duplicateExists(outageId, customerId, updateType)) {
+                return {
+                    success: true,
+                    skipped: true,
+                    message: 'Communication already exists.'
+                };
+            }
+
+            // Retrieve customer name
+            var customer = new GlideRecord(this.CUSTOMER_TABLE);
+
+            if (!customer.get(customerId))
+                throw new Error('Customer not found.');
+
+			var customerName = customer.getValue('customer_name');
+
+			if (!customerName) {
+				throw new Error('Customer name is empty.');
+			}
+
+            // ==================================
+            // NOW ASSIST INPUT PAYLOAD
+            // Keys and formats match the generated deployment script
+            // ==================================
+
+            var inputsPayload = {};
+
+            inputsPayload['update_type'] = updateType;
+
+            inputsPayload['outage_record'] = {
+                tableName: this.OUTAGE_TABLE,
+                sysId: outageId,
+                queryString: ''
+            };
+
+            inputsPayload['customer_name'] = customerName;
+
+
+            // ==================================
+            // NOW ASSIST EXECUTION REQUEST
+            // ==================================
+
+            var request = {
+                executionRequests: [{
+                    payload: inputsPayload,
+                    capabilityId: this.CAPABILITY_ID,
+                    meta: {
+                        skillConfigId: this.SKILL_CONFIG_ID
+                    }
+                }],
+                mode: 'sync'
+            };
+
+            // Same method as the generated deployment script
+            var response =
+                sn_one_extend.OneExtendUtil.execute(request);
+
+            if (!response)
+                throw new Error('Now Assist returned an empty response.');
+
+            var capability =
+                (response.capabilities || {})[this.CAPABILITY_ID];
+
+            if (!capability || !capability.response) {
+                throw new Error(
+                    'Skill execution returned no capability response: ' +
+                    JSON.stringify(response)
+                );
+            }
+
+            if (this.DEBUG) {
+                gs.info(
+                    '[TelecomCommunicationUtil] Raw AI response: ' +
+                    JSON.stringify(capability.response)
+                );
+            }
+
+
+            // ==================================
+            // PARSE AI OUTPUT
+            // ==================================
+
+            var text = this._extractText(capability.response);
+            var parsed = this._parseSections(text);
+
+            if (!parsed) {
+                throw new Error(
+                    'Could not parse SUBJECT, MESSAGE and INTERNAL REVIEW.'
+                );
+            }
+
+
+            // ==================================
+            // CREATE COMMUNICATION RECORD
+            // ==================================
+
+            var comm = new GlideRecord(this.COMM_TABLE);
+
+            comm.initialize();
+
+            this._validateSchema(comm);
+
+            this._set(
+                comm,
+                'communication_id',
+                'COM-' + gs.generateGUID().substring(0, 8).toUpperCase()
+            );
+            this._set(comm, 'outage', outageId);
+            this._set(comm, 'outage_impact', impactId);
+            this._set(comm, 'customer', customerId);
+            this._set(comm, 'channel', 'email');
+            this._set(comm, this.TYPE_FIELD, updateType);
+            this._set(comm, 'subject', parsed.subject.substring(0, 160));
+            this._set(comm, 'message', parsed.message);
+            this._set(comm, 'internal_review', parsed.internalReview);
+            this._set(comm, 'status', 'draft');
+            this._set(comm, 'generated_by', gs.getUserID());
+            this._set(comm, 'generated_at', new GlideDateTime());
+            this._set(comm, 'ai_generated', true);
+
+            var communicationId = comm.insert();
+
+            if (!communicationId) {
+                throw new Error('Communication record insertion failed.');
+            }
+
+            gs.info(
+                '[TelecomCommunicationUtil] Communication created: ' +
+                communicationId
+            );
+
+            return {
+                success: true,
+                sys_id: communicationId,
+                message: 'Communication draft created.'
+            };
+
+        } catch (e) {
+
+            gs.error('[TelecomCommunicationUtil] ' + e.message);
+
+            return {
+                success: false,
+                message: e.message
+            };
+        }
+    },
+
+
+    // ==========================================
+    // 8. SET FIELD IF AVAILABLE
+    // ==========================================
+
+    _set: function(gr, field, value) {
+
+        if (value === '' || value === null || value === undefined)
+            return;
+
+        if (gr.isValidField(field))
+            gr.setValue(field, value);
+    },
+
+
+    // ==========================================
+    // 9. EXTRACT MODEL OUTPUT
+    // ==========================================
+
+		_extractText: function(resp) {
+
+			if (resp === null || resp === undefined) {
+				throw new Error('No AI response returned.');
+			}
+
+			var obj = resp;
+
+			if (typeof obj === 'string') {
+				try {
+					obj = JSON.parse(obj);
+				} catch (e) {
+					return obj;
+				}
+			}
+
+			if (obj.model_output && typeof obj.model_output === 'string') {
+				return obj.model_output;
+			}
+
+			if (obj.response && typeof obj.response === 'string') {
+				return obj.response;
+			}
+
+			if (obj.output && typeof obj.output === 'string') {
+				return obj.output;
+			}
+
+			if (obj.content && typeof obj.content === 'string') {
+				return obj.content;
+			}
+
+			if (obj.text && typeof obj.text === 'string') {
+				return obj.text;
+			}
+
+			throw new Error(
+				'Unrecognised skill response. Inspect the raw capability response.'
+			);
+		},
+
+
+    // ==========================================
+    // 10. PARSE THREE SKILL OUTPUT SECTIONS
+    // ==========================================
+
+    _parseSections: function(text) {
+
+        var clean = String(text).replace(/\*\*/g, '');
+
+        var match = clean.match(
+            /SUBJECT:\s*([\s\S]*?)\s*MESSAGE:\s*([\s\S]*?)\s*INTERNAL REVIEW:\s*([\s\S]*)$/i
+        );
+
+        if (!match)
+            return null;
+
+        var parsed = {
+            subject: match[1].trim(),
+            message: match[2].trim(),
+            internalReview: match[3].trim()
+        };
+
+        if (!parsed.subject || !parsed.message)
+            return null;
+
+        return parsed;
+    },
+
+
+    type: 'TelecomCommunicationUtil'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-12 17:06:58</sys_created_on>
+        <sys_id>39e51c326d8d13107f4413394634b7e8</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>TelecomCommunicationUtil</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_script_include_39e51c326d8d13107f4413394634b7e8</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-14 05:49:28</sys_updated_on>
+    </sys_script_include>
+</record_update>

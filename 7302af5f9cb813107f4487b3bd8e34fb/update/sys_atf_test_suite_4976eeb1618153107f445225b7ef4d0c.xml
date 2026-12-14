@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_atf_test_suite">
+    <sys_atf_test_suite action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <description>Automated testing of customer impact creation, duplicate prevention, validation and end-to-end alarm processing</description>
+        <input_filter/>
+        <name>Telecom Operations – Phase 2 ATF Suite</name>
+        <parent/>
+        <sn_atf_tg_generated>false</sn_atf_tg_generated>
+        <sys_class_name>sys_atf_test_suite</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 01:03:21</sys_created_on>
+        <sys_id>4976eeb1618153107f445225b7ef4d0c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Telecom Operations – Phase 2 ATF Suite</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_atf_test_suite_4976eeb1618153107f445225b7ef4d0c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 01:03:21</sys_updated_on>
+    </sys_atf_test_suite>
+</record_update>

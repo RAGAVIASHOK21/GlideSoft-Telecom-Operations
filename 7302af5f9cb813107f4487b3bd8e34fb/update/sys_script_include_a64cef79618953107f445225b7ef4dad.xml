@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_snc_telecom_op_0.TelecomSLAUtil</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>TelecomSLAUtil</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var TelecomSLAUtil = Class.create();
+
+TelecomSLAUtil.prototype = {
+
+    initialize: function() {},
+
+    TRACKER_TABLE: 'x_snc_telecom_op_0_network_sla_tracker',
+
+    createForImpact: function(impactSysId) {
+
+        var impact = new GlideRecord(
+            'x_snc_telecom_op_0_outage_impact'
+        );
+
+        if (!impact.get(impactSysId))
+            return;
+
+        var existing = new GlideRecord(this.TRACKER_TABLE);
+        existing.addQuery('outage_impact', impactSysId);
+        existing.setLimit(1);
+        existing.query();
+
+        if (existing.next())
+            return;
+
+        var customer = new GlideRecord(
+            'x_snc_telecom_op_0_enterprise_customer'
+        );
+
+        if (!customer.get(impact.getValue('customer'))) {
+            gs.error('SLA: Customer not found for impact ' + impactSysId);
+            return;
+        }
+
+        var responseHours = parseInt(
+            customer.getValue('sla_response_hours'), 10
+        );
+
+        var resolutionHours = parseInt(
+            customer.getValue('sla_resolution_hours'), 10
+        );
+
+        if (isNaN(responseHours) || responseHours <= 0 ||
+            isNaN(resolutionHours) || resolutionHours <= 0) {
+
+            gs.error('SLA: Invalid SLA hours for customer ' +
+                customer.getDisplayValue());
+            return;
+        }
+
+        var start = new GlideDateTime();
+
+        if (impact.getValue('detected_at'))
+            start.setValue(impact.getValue('detected_at'));
+
+        var responseDue = new GlideDateTime(start);
+        responseDue.addSeconds(responseHours * 3600);
+
+        var resolutionDue = new GlideDateTime(start);
+        resolutionDue.addSeconds(resolutionHours * 3600);
+
+        var tracker = new GlideRecord(this.TRACKER_TABLE);
+        tracker.initialize();
+
+        tracker.setValue('outage', impact.getValue('outage'));
+        tracker.setValue('outage_impact', impactSysId);
+        tracker.setValue('customer', impact.getValue('customer'));
+
+        tracker.setValue('response_target_hours', responseHours);
+        tracker.setValue('resolution_target_hours', resolutionHours);
+
+        tracker.setValue('response_start', start);
+        tracker.setValue('response_due', responseDue);
+        tracker.setValue('response_status', 'in_progress');
+
+        tracker.setValue('resolution_start', start);
+        tracker.setValue('resolution_due', resolutionDue);
+        tracker.setValue('resolution_status', 'in_progress');
+
+        tracker.insert();
+    },
+
+    markResponseMet: function(outageSysId) {
+        this._markMet(outageSysId, 'response_status', 'response_met_at');
+    },
+
+    markResolutionMet: function(outageSysId) {
+        this._markMet(outageSysId, 'resolution_status', 'resolution_met_at');
+    },
+
+    _markMet: function(outageSysId, statusField, metField) {
+
+        if (!outageSysId)
+            return;
+
+        var tracker = new GlideRecord(this.TRACKER_TABLE);
+        tracker.addQuery('outage', outageSysId);
+        tracker.addQuery(statusField, 'in_progress');
+        tracker.query();
+
+        while (tracker.next()) {
+            tracker.setValue(statusField, 'met');
+            tracker.setValue(metField, new GlideDateTime());
+            tracker.update();
+        }
+    },
+
+    evaluateBreaches: function() {
+
+        var now = new GlideDateTime();
+        var tracker = new GlideRecord(this.TRACKER_TABLE);
+
+        tracker.addQuery('response_status', 'in_progress');
+        tracker.addQuery('response_due', '<=', now);
+        tracker.query();
+
+        while (tracker.next()) {
+            tracker.setValue('response_status', 'breached');
+            tracker.update();
+        }
+
+        tracker = new GlideRecord(this.TRACKER_TABLE);
+        tracker.addQuery('resolution_status', 'in_progress');
+        tracker.addQuery('resolution_due', '<=', now);
+        tracker.query();
+
+        while (tracker.next()) {
+            tracker.setValue('resolution_status', 'breached');
+            tracker.update();
+        }
+    },
+
+    type: 'TelecomSLAUtil'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 06:13:47</sys_created_on>
+        <sys_id>a64cef79618953107f445225b7ef4dad</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>TelecomSLAUtil</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_script_include_a64cef79618953107f445225b7ef4dad</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 06:13:47</sys_updated_on>
+    </sys_script_include>
+</record_update>

@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_hub_flow">
+    <sys_hub_flow action="DELETE">
+        <access>public</access>
+        <acls/>
+        <active>false</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes>labelCacheCleanUpExecuted=true</attributes>
+        <authored_on_release_version>29000</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <compiler_build/>
+        <copied_from/>
+        <copied_from_name/>
+        <description/>
+        <display_name_after_preview/>
+        <flow_priority>MEDIUM</flow_priority>
+        <generation_source/>
+        <internal_name>create_network_dispatch_task</internal_name>
+        <label_cache>[{"name":"Updated_1.current.priority","label":"Trigger - Record Updated➛Network Outage Record➛Priority","reference":"","reference_display":"Priority","type":"choice","base_type":"choice","parent_table_name":"x_snc_telecom_op_0_network_outage","column_name":"priority","choices":[{"label":null,"value":null,"order":0}],"usedInstances":{"0d4e487f-5c76-4490-b70b-3253b5e7806b":["u_priority"]},"attributes":null},{"name":"Updated_1.current.site","label":"Trigger - Record Updated➛Network Outage Record➛Site","reference":"x_snc_telecom_op_0_network_site","reference_display":"Site","type":"reference","base_type":"reference","parent_table_name":"x_snc_telecom_op_0_network_outage","column_name":"site","choices":[{"label":null,"value":null,"order":0}],"usedInstances":{"0d4e487f-5c76-4490-b70b-3253b5e7806b":["u_location"]},"attributes":null},{"name":"Updated_1.current","label":"Trigger - Record Updated➛Network Outage Record","reference":"x_snc_telecom_op_0_network_outage","reference_display":"Network Outage","type":"reference","base_type":"reference","parent_table_name":null,"column_name":null,"choices":[{"label":null,"value":null,"order":0.0}],"usedInstances":{"0d4e487f-5c76-4490-b70b-3253b5e7806b":["u_task_description","u_location","u_related_outage"]},"attributes":{"":""}},{"name":"Updated_1.current.sys_id","label":"Trigger - Record Updated➛Network Outage Record➛Sys ID","reference":"","reference_display":"Sys ID","type":"GUID","base_type":"GUID","parent_table_name":"x_snc_telecom_op_0_network_outage","column_name":"sys_id","choices":[{"label":null,"value":null,"order":0}],"usedInstances":{"0d4e487f-5c76-4490-b70b-3253b5e7806b":["u_related_outage"]},"attributes":null},{"name":"Updated_1.current.short_description","label":"Trigger - Record Updated➛Network Outage Record➛Short Description","reference":"","reference_display":"Short Description","type":"string","base_type":"string","parent_table_name":"x_snc_telecom_op_0_network_outage","column_name":"short_description","choices":[{"label":null,"value":null,"order":0}],"usedInstances":{"0d4e487f-5c76-4490-b70b-3253b5e7806b":["u_task_description"]},"attributes":null},{"name":"99fd6e9d-5c4c-483e-bcf3-289bcf5191f3.Records","label":"1➛Network Dispatch Task Records","reference":"sn_na_center_network_dispatch_task","reference_display":"Network Dispatch Task Records","type":"records","base_type":"records","parent_table_name":null,"column_name":null,"choices":null,"usedInstances":{},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"Updated_1.run_start_date_time","label":"Trigger - Record Updated➛Run Start Date/Time","reference":null,"reference_display":null,"type":"glide_date_time","base_type":"glide_date_time","parent_table_name":null,"column_name":null,"choices":[{"label":null,"value":null,"order":0}],"usedInstances":{"0d4e487f-5c76-4490-b70b-3253b5e7806b":["u_assignment_time"]},"attributes":{"test_input_hidden":"true"}}]</label_cache>
+        <latest_snapshot/>
+        <master_snapshot/>
+        <master_snapshot_digest/>
+        <name>Create Network Dispatch Task</name>
+        <natlang/>
+        <outputs/>
+        <pre_compiled>false</pre_compiled>
+        <remote_trigger_id/>
+        <run_as>user</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <show_draft_actions>false</show_draft_actions>
+        <show_triggered_flows>false</show_triggered_flows>
+        <status>draft</status>
+        <substatus/>
+        <sys_class_name>sys_hub_flow</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 19:20:19</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>2708d9fd610913107f445225b7ef4db1</sys_id>
+        <sys_mod_count>11</sys_mod_count>
+        <sys_name>Create Network Dispatch Task</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_hub_flow_2708d9fd610913107f445225b7ef4db1</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 20:19:28</sys_updated_on>
+        <type>flow</type>
+        <updation_source/>
+        <version>2</version>
+        <version_record>3f85a179618913107f445225b7ef4dc8</version_record>
+    </sys_hub_flow>
+    <sys_translated_text action="DELETE" query="documentkey=2708d9fd610913107f445225b7ef4db1"/>
+    <sys_variable_value action="DELETE" query="document_key=2708d9fd610913107f445225b7ef4db1"/>
+    <sys_hub_flow_stage action="DELETE" query="flow=2708d9fd610913107f445225b7ef4db1"/>
+    <sys_flow_cat_variable_model action="DELETE" query="id=2708d9fd610913107f445225b7ef4db1^sys_idNOT IN2708d9fd610913107f445225b7ef4db4"/>
+    <sys_flow_cat_variable_model action="DELETE">
+        <id>2708d9fd610913107f445225b7ef4db1</id>
+        <name>Create Network Dispatch Task</name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 19:20:19</sys_created_on>
+        <sys_id>2708d9fd610913107f445225b7ef4db4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 19:20:19</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="DELETE" query="flow_catalog_model=2708d9fd610913107f445225b7ef4db4"/>
+    <sys_hub_flow_input action="DELETE" query="model=2708d9fd610913107f445225b7ef4db1^sys_idNOT IN33195d71614913107f445225b7ef4dc3,bb195d71614913107f445225b7ef4db7,eb191d71614913107f445225b7ef4df3"/>
+    <sys_hub_flow_input action="DELETE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>child_label=FDChangeDetails,child_name=FDChangeDetails,child_type=object,child_type_label=Object,co_type_name=FDCollection,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=array.object,uiTypeLabel=Array.Object</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>changed_fields</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Changed Fields</label>
+        <mandatory>false</mandatory>
+        <max_length>4000</max_length>
+        <model display_value="Create Network Dispatch Task">2708d9fd610913107f445225b7ef4db1</model>
+        <model_id>2708d9fd610913107f445225b7ef4db1</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 19:24:58</sys_created_on>
+        <sys_id>33195d71614913107f445225b7ef4dc3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 19:24:58</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="DELETE" query="action_input=33195d71614913107f445225b7ef4dc3"/>
+    <sys_hub_flow_input action="DELETE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent>table_name</dependent>
+        <dependent_on_field>table_name</dependent_on_field>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>current</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">document_id</internal_type>
+        <label>Record</label>
+        <mandatory>true</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Create Network Dispatch Task">2708d9fd610913107f445225b7ef4db1</model>
+        <model_id>2708d9fd610913107f445225b7ef4db1</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 19:24:58</sys_created_on>
+        <sys_id>bb195d71614913107f445225b7ef4db7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 19:24:58</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>true</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="DELETE" query="action_input=bb195d71614913107f445225b7ef4db7"/>
+    <sys_hub_flow_input action="DELETE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>table_name</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">table_name</internal_type>
+        <label>Table Name</label>
+        <mandatory>false</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Create Network Dispatch Task">2708d9fd610913107f445225b7ef4db1</model>
+        <model_id>2708d9fd610913107f445225b7ef4db1</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1</name>
+        <next_element/>
+        <order>101</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 19:24:57</sys_created_on>
+        <sys_id>eb191d71614913107f445225b7ef4df3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 19:24:57</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="DELETE" query="action_input=eb191d71614913107f445225b7ef4df3"/>
+    <sys_hub_flow_output action="DELETE" query="model=2708d9fd610913107f445225b7ef4db1"/>
+    <sys_hub_alias_mapping action="DELETE" query="source_id=2708d9fd610913107f445225b7ef4db1"/>
+    <sys_hub_trigger_instance_v2 action="DELETE" query="flow=2708d9fd610913107f445225b7ef4db1^sys_idNOT IN9319d939610913107f445225b7ef4db0"/>
+    <sys_hub_trigger_instance_v2 action="DELETE">
+        <comment/>
+        <display_text/>
+        <flow display_value="Create Network Dispatch Task">2708d9fd610913107f445225b7ef4db1</flow>
+        <generation_source/>
+        <name>Updated</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 19:24:56</sys_created_on>
+        <sys_id>9319d939610913107f445225b7ef4db0</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 19:35:54</sys_updated_on>
+        <trigger_definition display_value="Updated">bb695e60c31322002841b63b12d3aea5</trigger_definition>
+        <trigger_inputs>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</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>record_update</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="DELETE" query="flow=2708d9fd610913107f445225b7ef4db1^sys_idNOT INce8f1d3d614913107f445225b7ef4dba,f6606dfd614913107f445225b7ef4d5c"/>
+    <sys_hub_action_instance_v2 action="DELETE">
+        <action_type display_value="Look Up Records">43400a1587003300663ca1bb36cb0b4b</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="Create Network Dispatch Task">2708d9fd610913107f445225b7ef4db1</flow>
+        <generation_source/>
+        <order>1</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 19:52:59</sys_created_on>
+        <sys_id>ce8f1d3d614913107f445225b7ef4dba</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 19:54:19</sys_updated_on>
+        <ui_id>99fd6e9d-5c4c-483e-bcf3-289bcf5191f3</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VWTW/iMBD9KyjnCDkLpd3eVqBKK/VDaru9dCvLiR2wapKs7UAp4r/v+COBhZTCKgdWe4oyM/a8mXnP9vMy4DS4DFDaR4hEZxfnCPV6CA0GvYREcdwbJDGKz74GYZCRKYNIlUuN9aJgYJoRUdY2ohIwUa4KQRZP3kM6Ou+8gz2ZcEEly4LL55cwKIiE3TSTweVyy3UoHEFiJiD0AXJ3Hh2eBoj2cwk5cp5U/9d+6bAy5pIaKL0wYG+aZZQBhpQIxcJgSjJKdC4XtUUyQu8ysTZMeKZht8AEvyn+Dvl6X0xcyqCqhDlf/Yt9i5w5HRFNHrQsE11KH+rAKujHsi6zbmRDzz18tArX8e8mnmzHU7a5IFpBvylLSSn08O9yRsfm/GJyugLvCs1zmHrQM3MhsajKz0U5zW7dLIMa4VMD2Zxn9AHnSgXNZoUZqJmQH1f6MMnn99U0rnhmcXmnyBMi6j+iteRxqU1flkFKccqZoJhngmcmE4zN0IcJNoUMeEqKgmdjXMh8xu2uUMu0Oxbw001FPje94OOsSxJTeReIRbpXYB9Z8xOR3HThBraBxaFJOIGlPh9WieSFxnNOx0yvs1dRNNdzIl6b/J5xuBqULS9YhYFaqKEgSq2bDTTFv0rTA9d63z1sB2WXWBTfoIIZ840yHLCyTc73yvZsS6Ju0Bt82T0/jj45DoBQdeHOMLITLz5C5Y8ON3Mb8efxcWUcnVvnqOjd2hFygdo5QpokvivBoxS4Ky1DtX9HWccT3/XmE/b3915ag2jNMxgylkxBS9UG+yOE0K4CotCZj5PBAVgqGdyQt859DaYRoVcCkJSN7cm0KYPvtdVroN+aBvqnq4FqWI03UDWzli+gU1HDZ0K42P96Q2uaJXlGucG4qYMSmCeIZhTnpSZj9rOEbehy+aOg1hp1k1JC7/RqtSuX4xYfJ6oD6qpENdwsrKnY6l26bbtu2qB6bLUoLHS60mr9ejkV3Rx0i+wnWT9e88ltt/HazuCVghNIxyTOmJ7n8tWOkuhkgjVRr7tyuXVhnZEP6zy6sDaFYTFXwnj0oLdq8HKwv01vLbts662F/s+31mneIgCIC0M8N0KVl9K2coYTUSrrkCRTbq8W75yX3wk910LCEAAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="DELETE" query="source_id=ce8f1d3d614913107f445225b7ef4dba"/>
+    <sys_hub_action_instance_v2 action="DELETE">
+        <action_type display_value="Create Record">2de05916c31332002841b63b12d3aee1</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="Create Network Dispatch Task">2708d9fd610913107f445225b7ef4db1</flow>
+        <generation_source/>
+        <order>3</order>
+        <parent_ui_id>e7e2e1cf-fa64-4aed-a801-5c5703ff7925</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 19:56:52</sys_created_on>
+        <sys_id>f6606dfd614913107f445225b7ef4d5c</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 20:19:18</sys_updated_on>
+        <ui_id>0d4e487f-5c76-4490-b70b-3253b5e7806b</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1UwU4bMRD9lcjnaLVLaAS5VSBONEiFcqHUctaTxMJrb+0xkEb5947t3RBBKK3UHpC6p/Xzm/HM+D3frJmSbMLGEsrj42pcj6rR6KAsD44Oq9l4NKsO5EhANWNDZkQDxLwXOoCndfohIHAHWiBIbgOKBXwNZTmS6/WXVia0KurgHBgs/MpzJTebb4FrWwtU1vyCrBAStXXKOoWr16k9I9FR+DsuwddOtW+csLQOd6kp/sG6O+5RYPA5lDDhvVqYhoI4qmZPhy6YGBPTEZJIKVkOJAqYhTIAbpvSgUfr0gy4sQjdYTRXqXyrxer6/3j/yXjrpdKSCmSTm9sha4UjWSM4Nlk/2/pdX2gxA03UMwVa+j1GwVUb1whNGy+SZ+Nk/LwLvuo2B9fdpnUyFlUNGTwiGAlUzVxoD0PWCENjsG7FJugCAQ6EvDB6tWUslUFKyiL30asfdHw1LtMX2XOgJmvIjO2Sd8LL8PxUoLik/DUG11HrpVU1tZTGI2EugsaTXSwTLtJt5xAUM91HWx0aM83DYdsEvc4JCZ6KgDZ2G+vPzc0vl/bhc1/kmTJpLl2jUed6uxKITs0CxnLWDDQkSTWibZVZkNDtvUrBVEpTLDQtirm2D1GjJKNC1LHugmYrijPCTxN8LZyKTXyiNBS8GTLy2Ykm6T21QjPk30OsJDfWtcDTFNIIeBJFDE5u+EhH3UNX+GbYP8IVlB9eFRscPmlrJ+fTQ+xJ6oLXdDA4bgCT1eKlCqyXybgvX5dppg1OO9rgKtP+0CVvF9675CoJYn8jvVGeY+e7sYNp3ugMUv4tgxy9J2t0bbx7b7zmiNufzpEeo5gIAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="DELETE" query="source_id=f6606dfd614913107f445225b7ef4d5c"/>
+    <sys_hub_sub_flow_instance_v2 action="DELETE" query="flow=2708d9fd610913107f445225b7ef4db1"/>
+    <sys_hub_flow_logic_instance_v2 action="DELETE" query="flow=2708d9fd610913107f445225b7ef4db1^sys_idNOT IN13dfd1bd614913107f445225b7ef4dfd"/>
+    <sys_hub_flow_logic_instance_v2 action="DELETE">
+        <attributes/>
+        <block display_value="">0fdfd1bd614913107f445225b7ef4dfb</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Create Network Dispatch Task">2708d9fd610913107f445225b7ef4db1</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>2</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 19:54:26</sys_created_on>
+        <sys_id>13dfd1bd614913107f445225b7ef4dfd</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 19:56:52</sys_updated_on>
+        <ui_id>e7e2e1cf-fa64-4aed-a801-5c5703ff7925</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXWvbMBT9K0PPjvFHHOK8lXSFwrqOphTGKOZalhMx2fIkOaln8t935Y8krBlL6R735Ojo3qtzjo/ilsjaVLXRj/JKa74uyeLbs0N4aTH83RKekQWJIcoj34toGMzCwPOC+dRPZ2HqB1kIbDojDimhYFhJZZlxw2WJ0BZEbbG2jeM8m7E4m0R0SifTecgmKc3DSTCP8Rn5sZ+H7gOjUmV6v79dfbz78vgVJ2RcVwKap3cPohsuMsUGeRUoZGuYIov2t61L5QpImcDS5YneMxaYprKQNoqX62H9aWhdjSCStVQCzyHsxbAyY0giB6GZQwooMzBSNWRhVI2AYpDdl6I5VGx4aXAasbUvmv9kdpLn2cqcoS7K+t3DMhlc7eH8GgwglZqaWg2ldCM5Zbp3JGM51MIsT7G+4L7qVHYtBlIxdktRF+Xn3gxyGDC+RERqjSRYZZVa7oOQfLWRu4eR5Q0vO1eGTSEpiMMKDHqX1sbyaQkTrMBBSQFVhY4mlZJb3jUjl8JdC1y4uZA7PNRm3AVqibtoLLg3iF938BMoblXc4RhsxizoRFPFq1FbdzjZO0Q3eilA66NGNDf5UVuGveJBW9LbY1u6QVd48JYNMvbOcLtyD3I/pv75uEF4JlpJBxyv2Ou78ubQX8DiVeg/9Fn+M7+35N//S/4H5KILEEX/8//u/FuaKWhOk+57gOPsX9A/vADPNsD9oQezKdfI7dFit+NXyG40mChOT6GdVN+tqiO2/wVl5E+yzwYAAA==</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="DELETE" query="attached_to=2708d9fd610913107f445225b7ef4db1"/>
+    <sys_hub_flow_variable action="DELETE" query="model=2708d9fd610913107f445225b7ef4db1"/>
+    <sys_documentation action="DELETE">
+        <element>table_name</element>
+        <help/>
+        <hint/>
+        <label>Table Name</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 19:24:58</sys_created_on>
+        <sys_id>67195d71614913107f445225b7ef4db2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 19:24:58</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="DELETE">
+        <element>current</element>
+        <help/>
+        <hint/>
+        <label>Record</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 19:24:58</sys_created_on>
+        <sys_id>7b195d71614913107f445225b7ef4dbe</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 19:24:58</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="DELETE">
+        <element>changed_fields</element>
+        <help/>
+        <hint/>
+        <label>Changed Fields</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 19:24:59</sys_created_on>
+        <sys_id>7f195d71614913107f445225b7ef4dca</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 19:24:59</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="DELETE" query="name=var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1"/>
+    <sys_choice action="DELETE" query="name=var__m_sys_hub_flow_output_2708d9fd610913107f445225b7ef4db1"/>
+    <sys_flow_trigger_plan action="DELETE" query="plan_id=2708d9fd610913107f445225b7ef4db1"/>
+    <sys_flow_subflow_plan action="DELETE" query="plan_id=2708d9fd610913107f445225b7ef4db1"/>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</application>
+        <file_path/>
+        <instance_id>b105706197b0175007d2fd81c153afc7</instance_id>
+        <instance_name>sya-nov-3729-0036</instance_name>
+        <name>sys_hub_flow_2708d9fd610913107f445225b7ef4db1</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update sys_domain="global" table="sys_hub_flow"&gt;&lt;sys_hub_flow action="INSERT_OR_UPDATE"&gt;&lt;access&gt;public&lt;/access&gt;&lt;acls/&gt;&lt;active&gt;false&lt;/active&gt;&lt;allow_high_security_roles&gt;false&lt;/allow_high_security_roles&gt;&lt;annotation/&gt;&lt;attributes&gt;labelCacheCleanUpExecuted=true&lt;/attributes&gt;&lt;authored_on_release_version&gt;29000&lt;/authored_on_release_version&gt;&lt;callable_by_client_api&gt;false&lt;/callable_by_client_api&gt;&lt;category/&gt;&lt;compiler_build/&gt;&lt;copied_from/&gt;&lt;copied_from_name/&gt;&lt;description/&gt;&lt;display_name_after_preview/&gt;&lt;flow_priority&gt;MEDIUM&lt;/flow_priority&gt;&lt;generation_source/&gt;&lt;internal_name&gt;create_network_dispatch_task&lt;/internal_name&gt;&lt;label_cache&gt;[{"name":"Updated_1.current.priority","label":"Trigger - Record Updated➛Network Outage Record➛Priority","reference":"","reference_display":"Priority","type":"choice","base_type":"choice","parent_table_name":"x_snc_telecom_op_0_network_outage","column_name":"priority","choices":[{"label":null,"value":null,"order":0}],"usedInstances":{"0d4e487f-5c76-4490-b70b-3253b5e7806b":["u_priority"]},"attributes":null},{"name":"Updated_1.current.site","label":"Trigger - Record Updated➛Network Outage Record➛Site","reference":"x_snc_telecom_op_0_network_site","reference_display":"Site","type":"reference","base_type":"reference","parent_table_name":"x_snc_telecom_op_0_network_outage","column_name":"site","choices":[{"label":null,"value":null,"order":0}],"usedInstances":{"0d4e487f-5c76-4490-b70b-3253b5e7806b":["u_location"]},"attributes":null},{"name":"Updated_1.current","label":"Trigger - Record Updated➛Network Outage Record","reference":"x_snc_telecom_op_0_network_outage","reference_display":"Network Outage","type":"reference","base_type":"reference","parent_table_name":null,"column_name":null,"choices":[{"label":null,"value":null,"order":0.0}],"usedInstances":{"0d4e487f-5c76-4490-b70b-3253b5e7806b":["u_task_description","u_location","u_related_outage"]},"attributes":{"":""}},{"name":"Updated_1.current.sys_id","label":"Trigger - Record Updated➛Network Outage Record➛Sys ID","reference":"","reference_display":"Sys ID","type":"GUID","base_type":"GUID","parent_table_name":"x_snc_telecom_op_0_network_outage","column_name":"sys_id","choices":[{"label":null,"value":null,"order":0}],"usedInstances":{"0d4e487f-5c76-4490-b70b-3253b5e7806b":["u_related_outage"]},"attributes":null},{"name":"Updated_1.current.short_description","label":"Trigger - Record Updated➛Network Outage Record➛Short Description","reference":"","reference_display":"Short Description","type":"string","base_type":"string","parent_table_name":"x_snc_telecom_op_0_network_outage","column_name":"short_description","choices":[{"label":null,"value":null,"order":0}],"usedInstances":{"0d4e487f-5c76-4490-b70b-3253b5e7806b":["u_task_description"]},"attributes":null},{"name":"99fd6e9d-5c4c-483e-bcf3-289bcf5191f3.Records","label":"1➛Network Dispatch Task Records","reference":"sn_na_center_network_dispatch_task","reference_display":"Network Dispatch Task Records","type":"records","base_type":"records","parent_table_name":null,"column_name":null,"choices":null,"usedInstances":{},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"Updated_1.run_start_date_time","label":"Trigger - Record Updated➛Run Start Date/Time","reference":null,"reference_display":null,"type":"glide_date_time","base_type":"glide_date_time","parent_table_name":null,"column_name":null,"choices":[{"label":null,"value":null,"order":0}],"usedInstances":{"0d4e487f-5c76-4490-b70b-3253b5e7806b":["u_assignment_time"]},"attributes":{"test_input_hidden":"true"}}]&lt;/label_cache&gt;&lt;latest_snapshot/&gt;&lt;master_snapshot/&gt;&lt;master_snapshot_digest/&gt;&lt;name&gt;Create Network Dispatch Task&lt;/name&gt;&lt;natlang/&gt;&lt;outputs/&gt;&lt;pre_compiled&gt;false&lt;/pre_compiled&gt;&lt;remote_trigger_id/&gt;&lt;run_as&gt;user&lt;/run_as&gt;&lt;run_with_roles/&gt;&lt;sc_callable&gt;false&lt;/sc_callable&gt;&lt;show_draft_actions&gt;false&lt;/show_draft_actions&gt;&lt;show_triggered_flows&gt;false&lt;/show_triggered_flows&gt;&lt;status&gt;draft&lt;/status&gt;&lt;substatus/&gt;&lt;sys_class_name&gt;sys_hub_flow&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-09 19:20:19&lt;/sys_created_on&gt;&lt;sys_domain&gt;global&lt;/sys_domain&gt;&lt;sys_domain_path&gt;/&lt;/sys_domain_path&gt;&lt;sys_id&gt;2708d9fd610913107f445225b7ef4db1&lt;/sys_id&gt;&lt;sys_mod_count&gt;11&lt;/sys_mod_count&gt;&lt;sys_name&gt;Create Network Dispatch Task&lt;/sys_name&gt;&lt;sys_overrides/&gt;&lt;sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Telecom Operations"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_hub_flow_2708d9fd610913107f445225b7ef4db1&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 20:19:28&lt;/sys_updated_on&gt;&lt;type&gt;flow&lt;/type&gt;&lt;updation_source/&gt;&lt;version&gt;2&lt;/version&gt;&lt;version_record&gt;3f85a179618913107f445225b7ef4dc8&lt;/version_record&gt;&lt;/sys_hub_flow&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=2708d9fd610913107f445225b7ef4db1"/&gt;&lt;sys_variable_value action="delete_multiple" query="document_key=2708d9fd610913107f445225b7ef4db1"/&gt;&lt;sys_hub_flow_stage action="delete_multiple" query="flow=2708d9fd610913107f445225b7ef4db1"/&gt;&lt;sys_flow_cat_variable_model action="delete_multiple" query="id=2708d9fd610913107f445225b7ef4db1^sys_idNOT IN2708d9fd610913107f445225b7ef4db4"/&gt;&lt;sys_flow_cat_variable_model action="INSERT_OR_UPDATE"&gt;&lt;id&gt;2708d9fd610913107f445225b7ef4db1&lt;/id&gt;&lt;name&gt;Create Network Dispatch Task&lt;/name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-09 19:20:19&lt;/sys_created_on&gt;&lt;sys_id&gt;2708d9fd610913107f445225b7ef4db4&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_scope/&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 19:20:19&lt;/sys_updated_on&gt;&lt;/sys_flow_cat_variable_model&gt;&lt;sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=2708d9fd610913107f445225b7ef4db4"/&gt;&lt;sys_hub_flow_input action="delete_multiple" query="model=2708d9fd610913107f445225b7ef4db1^sys_idNOT IN33195d71614913107f445225b7ef4dc3,bb195d71614913107f445225b7ef4db7,eb191d71614913107f445225b7ef4df3"/&gt;&lt;sys_hub_flow_input action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;array&gt;false&lt;/array&gt;&lt;array_denormalized&gt;false&lt;/array_denormalized&gt;&lt;attributes&gt;child_label=FDChangeDetails,child_name=FDChangeDetails,child_type=object,child_type_label=Object,co_type_name=FDCollection,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=array.object,uiTypeLabel=Array.Object&lt;/attributes&gt;&lt;audit&gt;false&lt;/audit&gt;&lt;calculation&gt;&lt;![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]&gt;&lt;/calculation&gt;&lt;choice/&gt;&lt;choice_field/&gt;&lt;choice_table/&gt;&lt;column_label/&gt;&lt;comments/&gt;&lt;create_roles/&gt;&lt;default_value/&gt;&lt;defaultsort/&gt;&lt;delete_roles/&gt;&lt;dependent/&gt;&lt;dependent_on_field/&gt;&lt;display&gt;false&lt;/display&gt;&lt;dynamic_creation&gt;false&lt;/dynamic_creation&gt;&lt;dynamic_creation_script/&gt;&lt;dynamic_default_value/&gt;&lt;dynamic_ref_qual/&gt;&lt;element&gt;changed_fields&lt;/element&gt;&lt;element_reference&gt;false&lt;/element_reference&gt;&lt;foreign_database/&gt;&lt;formula/&gt;&lt;function_definition/&gt;&lt;function_field&gt;false&lt;/function_field&gt;&lt;help/&gt;&lt;hint/&gt;&lt;internal_type display_value="String"&gt;string&lt;/internal_type&gt;&lt;label&gt;Changed Fields&lt;/label&gt;&lt;mandatory&gt;false&lt;/mandatory&gt;&lt;max_length&gt;4000&lt;/max_length&gt;&lt;model display_value="Create Network Dispatch Task"&gt;2708d9fd610913107f445225b7ef4db1&lt;/model&gt;&lt;model_id&gt;2708d9fd610913107f445225b7ef4db1&lt;/model_id&gt;&lt;model_table&gt;sys_hub_flow&lt;/model_table&gt;&lt;name&gt;var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1&lt;/name&gt;&lt;next_element/&gt;&lt;order&gt;100&lt;/order&gt;&lt;primary&gt;false&lt;/primary&gt;&lt;read_only&gt;false&lt;/read_only&gt;&lt;read_only_option/&gt;&lt;read_roles/&gt;&lt;reference/&gt;&lt;reference_cascade_rule/&gt;&lt;reference_floats&gt;false&lt;/reference_floats&gt;&lt;reference_key/&gt;&lt;reference_qual/&gt;&lt;reference_qual_condition/&gt;&lt;reference_type/&gt;&lt;sizeclass/&gt;&lt;spell_check&gt;false&lt;/spell_check&gt;&lt;staged&gt;false&lt;/staged&gt;&lt;sys_class_name&gt;sys_hub_flow_input&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-09 19:24:58&lt;/sys_created_on&gt;&lt;sys_id&gt;33195d71614913107f445225b7ef4dc3&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name/&gt;&lt;sys_package/&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Telecom Operations"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_scope&gt;&lt;sys_update_name/&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 19:24:58&lt;/sys_updated_on&gt;&lt;table_reference&gt;false&lt;/table_reference&gt;&lt;text_index&gt;false&lt;/text_index&gt;&lt;unique&gt;false&lt;/unique&gt;&lt;use_dependent_field&gt;false&lt;/use_dependent_field&gt;&lt;use_dynamic_default&gt;false&lt;/use_dynamic_default&gt;&lt;use_reference_qualifier&gt;simple&lt;/use_reference_qualifier&gt;&lt;virtual&gt;false&lt;/virtual&gt;&lt;virtual_type&gt;script&lt;/virtual_type&gt;&lt;widget/&gt;&lt;write_roles/&gt;&lt;xml_view&gt;false&lt;/xml_view&gt;&lt;/sys_hub_flow_input&gt;&lt;sys_hub_action_input_action_instance action="delete_multiple" query="action_input=33195d71614913107f445225b7ef4dc3"/&gt;&lt;sys_hub_flow_input action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;array&gt;false&lt;/array&gt;&lt;array_denormalized&gt;false&lt;/array_denormalized&gt;&lt;attributes&gt;element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id&lt;/attributes&gt;&lt;audit&gt;false&lt;/audit&gt;&lt;calculation&gt;&lt;![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]&gt;&lt;/calculation&gt;&lt;choice/&gt;&lt;choice_field/&gt;&lt;choice_table/&gt;&lt;column_label/&gt;&lt;comments/&gt;&lt;create_roles/&gt;&lt;default_value/&gt;&lt;defaultsort/&gt;&lt;delete_roles/&gt;&lt;dependent&gt;table_name&lt;/dependent&gt;&lt;dependent_on_field&gt;table_name&lt;/dependent_on_field&gt;&lt;display&gt;false&lt;/display&gt;&lt;dynamic_creation&gt;false&lt;/dynamic_creation&gt;&lt;dynamic_creation_script/&gt;&lt;dynamic_default_value/&gt;&lt;dynamic_ref_qual/&gt;&lt;element&gt;current&lt;/element&gt;&lt;element_reference&gt;false&lt;/element_reference&gt;&lt;foreign_database/&gt;&lt;formula/&gt;&lt;function_definition/&gt;&lt;function_field&gt;false&lt;/function_field&gt;&lt;help/&gt;&lt;hint/&gt;&lt;internal_type display_value=""&gt;document_id&lt;/internal_type&gt;&lt;label&gt;Record&lt;/label&gt;&lt;mandatory&gt;true&lt;/mandatory&gt;&lt;max_length&gt;200&lt;/max_length&gt;&lt;model display_value="Create Network Dispatch Task"&gt;2708d9fd610913107f445225b7ef4db1&lt;/model&gt;&lt;model_id&gt;2708d9fd610913107f445225b7ef4db1&lt;/model_id&gt;&lt;model_table&gt;sys_hub_flow&lt;/model_table&gt;&lt;name&gt;var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1&lt;/name&gt;&lt;next_element/&gt;&lt;order&gt;100&lt;/order&gt;&lt;primary&gt;false&lt;/primary&gt;&lt;read_only&gt;false&lt;/read_only&gt;&lt;read_only_option/&gt;&lt;read_roles/&gt;&lt;reference/&gt;&lt;reference_cascade_rule/&gt;&lt;reference_floats&gt;false&lt;/reference_floats&gt;&lt;reference_key/&gt;&lt;reference_qual/&gt;&lt;reference_qual_condition/&gt;&lt;reference_type/&gt;&lt;sizeclass/&gt;&lt;spell_check&gt;false&lt;/spell_check&gt;&lt;staged&gt;false&lt;/staged&gt;&lt;sys_class_name&gt;sys_hub_flow_input&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-09 19:24:58&lt;/sys_created_on&gt;&lt;sys_id&gt;bb195d71614913107f445225b7ef4db7&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name/&gt;&lt;sys_package/&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Telecom Operations"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_scope&gt;&lt;sys_update_name/&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 19:24:58&lt;/sys_updated_on&gt;&lt;table_reference&gt;false&lt;/table_reference&gt;&lt;text_index&gt;false&lt;/text_index&gt;&lt;unique&gt;false&lt;/unique&gt;&lt;use_dependent_field&gt;true&lt;/use_dependent_field&gt;&lt;use_dynamic_default&gt;false&lt;/use_dynamic_default&gt;&lt;use_reference_qualifier&gt;simple&lt;/use_reference_qualifier&gt;&lt;virtual&gt;false&lt;/virtual&gt;&lt;virtual_type&gt;script&lt;/virtual_type&gt;&lt;widget/&gt;&lt;write_roles/&gt;&lt;xml_view&gt;false&lt;/xml_view&gt;&lt;/sys_hub_flow_input&gt;&lt;sys_hub_action_input_action_instance action="delete_multiple" query="action_input=bb195d71614913107f445225b7ef4db7"/&gt;&lt;sys_hub_flow_input action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;array&gt;false&lt;/array&gt;&lt;array_denormalized&gt;false&lt;/array_denormalized&gt;&lt;attributes&gt;element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name&lt;/attributes&gt;&lt;audit&gt;false&lt;/audit&gt;&lt;calculation&gt;&lt;![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]&gt;&lt;/calculation&gt;&lt;choice/&gt;&lt;choice_field/&gt;&lt;choice_table/&gt;&lt;column_label/&gt;&lt;comments/&gt;&lt;create_roles/&gt;&lt;default_value/&gt;&lt;defaultsort/&gt;&lt;delete_roles/&gt;&lt;dependent/&gt;&lt;dependent_on_field/&gt;&lt;display&gt;false&lt;/display&gt;&lt;dynamic_creation&gt;false&lt;/dynamic_creation&gt;&lt;dynamic_creation_script/&gt;&lt;dynamic_default_value/&gt;&lt;dynamic_ref_qual/&gt;&lt;element&gt;table_name&lt;/element&gt;&lt;element_reference&gt;false&lt;/element_reference&gt;&lt;foreign_database/&gt;&lt;formula/&gt;&lt;function_definition/&gt;&lt;function_field&gt;false&lt;/function_field&gt;&lt;help/&gt;&lt;hint/&gt;&lt;internal_type display_value=""&gt;table_name&lt;/internal_type&gt;&lt;label&gt;Table Name&lt;/label&gt;&lt;mandatory&gt;false&lt;/mandatory&gt;&lt;max_length&gt;200&lt;/max_length&gt;&lt;model display_value="Create Network Dispatch Task"&gt;2708d9fd610913107f445225b7ef4db1&lt;/model&gt;&lt;model_id&gt;2708d9fd610913107f445225b7ef4db1&lt;/model_id&gt;&lt;model_table&gt;sys_hub_flow&lt;/model_table&gt;&lt;name&gt;var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1&lt;/name&gt;&lt;next_element/&gt;&lt;order&gt;101&lt;/order&gt;&lt;primary&gt;false&lt;/primary&gt;&lt;read_only&gt;false&lt;/read_only&gt;&lt;read_only_option/&gt;&lt;read_roles/&gt;&lt;reference/&gt;&lt;reference_cascade_rule/&gt;&lt;reference_floats&gt;false&lt;/reference_floats&gt;&lt;reference_key/&gt;&lt;reference_qual/&gt;&lt;reference_qual_condition/&gt;&lt;reference_type/&gt;&lt;sizeclass/&gt;&lt;spell_check&gt;false&lt;/spell_check&gt;&lt;staged&gt;false&lt;/staged&gt;&lt;sys_class_name&gt;sys_hub_flow_input&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-09 19:24:57&lt;/sys_created_on&gt;&lt;sys_id&gt;eb191d71614913107f445225b7ef4df3&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name/&gt;&lt;sys_package/&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Telecom Operations"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_scope&gt;&lt;sys_update_name/&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 19:24:57&lt;/sys_updated_on&gt;&lt;table_reference&gt;false&lt;/table_reference&gt;&lt;text_index&gt;false&lt;/text_index&gt;&lt;unique&gt;false&lt;/unique&gt;&lt;use_dependent_field&gt;false&lt;/use_dependent_field&gt;&lt;use_dynamic_default&gt;false&lt;/use_dynamic_default&gt;&lt;use_reference_qualifier&gt;simple&lt;/use_reference_qualifier&gt;&lt;virtual&gt;false&lt;/virtual&gt;&lt;virtual_type&gt;script&lt;/virtual_type&gt;&lt;widget/&gt;&lt;write_roles/&gt;&lt;xml_view&gt;false&lt;/xml_view&gt;&lt;/sys_hub_flow_input&gt;&lt;sys_hub_action_input_action_instance action="delete_multiple" query="action_input=eb191d71614913107f445225b7ef4df3"/&gt;&lt;sys_hub_flow_output action="delete_multiple" query="model=2708d9fd610913107f445225b7ef4db1"/&gt;&lt;sys_hub_alias_mapping action="delete_multiple" query="source_id=2708d9fd610913107f445225b7ef4db1"/&gt;&lt;sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=2708d9fd610913107f445225b7ef4db1^sys_idNOT IN9319d939610913107f445225b7ef4db0"/&gt;&lt;sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE"&gt;&lt;comment/&gt;&lt;display_text/&gt;&lt;flow display_value="Create Network Dispatch Task"&gt;2708d9fd610913107f445225b7ef4db1&lt;/flow&gt;&lt;generation_source/&gt;&lt;name&gt;Updated&lt;/name&gt;&lt;published_version/&gt;&lt;remote_sys_id/&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-09 19:24:56&lt;/sys_created_on&gt;&lt;sys_id&gt;9319d939610913107f445225b7ef4db0&lt;/sys_id&gt;&lt;sys_mod_count&gt;1&lt;/sys_mod_count&gt;&lt;sys_scope/&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 19:35:54&lt;/sys_updated_on&gt;&lt;trigger_definition display_value="Updated"&gt;bb695e60c31322002841b63b12d3aea5&lt;/trigger_definition&gt;&lt;trigger_inputs&gt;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&lt;/trigger_inputs&gt;&lt;trigger_outputs/&gt;&lt;trigger_type&gt;record_update&lt;/trigger_type&gt;&lt;updation_source/&gt;&lt;/sys_hub_trigger_instance_v2&gt;&lt;sys_hub_action_instance_v2 action="delete_multiple" query="flow=2708d9fd610913107f445225b7ef4db1^sys_idNOT INce8f1d3d614913107f445225b7ef4dba,f6606dfd614913107f445225b7ef4d5c"/&gt;&lt;sys_hub_action_instance_v2 action="INSERT_OR_UPDATE"&gt;&lt;action_type display_value="Look Up Records"&gt;43400a1587003300663ca1bb36cb0b4b&lt;/action_type&gt;&lt;action_type_parent/&gt;&lt;attributes/&gt;&lt;comment/&gt;&lt;compiled_snapshot/&gt;&lt;display_text/&gt;&lt;flow display_value="Create Network Dispatch Task"&gt;2708d9fd610913107f445225b7ef4db1&lt;/flow&gt;&lt;generation_source/&gt;&lt;order&gt;1&lt;/order&gt;&lt;parent_ui_id/&gt;&lt;sys_class_name&gt;sys_hub_action_instance_v2&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-09 19:52:59&lt;/sys_created_on&gt;&lt;sys_id&gt;ce8f1d3d614913107f445225b7ef4dba&lt;/sys_id&gt;&lt;sys_mod_count&gt;1&lt;/sys_mod_count&gt;&lt;sys_scope display_value="Telecom Operations"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_scope&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 19:54:19&lt;/sys_updated_on&gt;&lt;ui_id&gt;99fd6e9d-5c4c-483e-bcf3-289bcf5191f3&lt;/ui_id&gt;&lt;updation_source/&gt;&lt;values&gt;H4sIAAAAAAAA/+VWTW/iMBD9KyjnCDkLpd3eVqBKK/VDaru9dCvLiR2wapKs7UAp4r/v+COBhZTCKgdWe4oyM/a8mXnP9vMy4DS4DFDaR4hEZxfnCPV6CA0GvYREcdwbJDGKz74GYZCRKYNIlUuN9aJgYJoRUdY2ohIwUa4KQRZP3kM6Ou+8gz2ZcEEly4LL55cwKIiE3TSTweVyy3UoHEFiJiD0AXJ3Hh2eBoj2cwk5cp5U/9d+6bAy5pIaKL0wYG+aZZQBhpQIxcJgSjJKdC4XtUUyQu8ysTZMeKZht8AEvyn+Dvl6X0xcyqCqhDlf/Yt9i5w5HRFNHrQsE11KH+rAKujHsi6zbmRDzz18tArX8e8mnmzHU7a5IFpBvylLSSn08O9yRsfm/GJyugLvCs1zmHrQM3MhsajKz0U5zW7dLIMa4VMD2Zxn9AHnSgXNZoUZqJmQH1f6MMnn99U0rnhmcXmnyBMi6j+iteRxqU1flkFKccqZoJhngmcmE4zN0IcJNoUMeEqKgmdjXMh8xu2uUMu0Oxbw001FPje94OOsSxJTeReIRbpXYB9Z8xOR3HThBraBxaFJOIGlPh9WieSFxnNOx0yvs1dRNNdzIl6b/J5xuBqULS9YhYFaqKEgSq2bDTTFv0rTA9d63z1sB2WXWBTfoIIZ840yHLCyTc73yvZsS6Ju0Bt82T0/jj45DoBQdeHOMLITLz5C5Y8ON3Mb8efxcWUcnVvnqOjd2hFygdo5QpokvivBoxS4Ky1DtX9HWccT3/XmE/b3915ag2jNMxgylkxBS9UG+yOE0K4CotCZj5PBAVgqGdyQt859DaYRoVcCkJSN7cm0KYPvtdVroN+aBvqnq4FqWI03UDWzli+gU1HDZ0K42P96Q2uaJXlGucG4qYMSmCeIZhTnpSZj9rOEbehy+aOg1hp1k1JC7/RqtSuX4xYfJ6oD6qpENdwsrKnY6l26bbtu2qB6bLUoLHS60mr9ejkV3Rx0i+wnWT9e88ltt/HazuCVghNIxyTOmJ7n8tWOkuhkgjVRr7tyuXVhnZEP6zy6sDaFYTFXwnj0oLdq8HKwv01vLbts662F/s+31mneIgCIC0M8N0KVl9K2coYTUSrrkCRTbq8W75yX3wk910LCEAAA&lt;/values&gt;&lt;/sys_hub_action_instance_v2&gt;&lt;sys_hub_alias_mapping action="delete_multiple" query="source_id=ce8f1d3d614913107f445225b7ef4dba"/&gt;&lt;sys_hub_action_instance_v2 action="INSERT_OR_UPDATE"&gt;&lt;action_type display_value="Create Record"&gt;2de05916c31332002841b63b12d3aee1&lt;/action_type&gt;&lt;action_type_parent/&gt;&lt;attributes/&gt;&lt;comment/&gt;&lt;compiled_snapshot/&gt;&lt;display_text/&gt;&lt;flow display_value="Create Network Dispatch Task"&gt;2708d9fd610913107f445225b7ef4db1&lt;/flow&gt;&lt;generation_source/&gt;&lt;order&gt;3&lt;/order&gt;&lt;parent_ui_id&gt;e7e2e1cf-fa64-4aed-a801-5c5703ff7925&lt;/parent_ui_id&gt;&lt;sys_class_name&gt;sys_hub_action_instance_v2&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-09 19:56:52&lt;/sys_created_on&gt;&lt;sys_id&gt;f6606dfd614913107f445225b7ef4d5c&lt;/sys_id&gt;&lt;sys_mod_count&gt;1&lt;/sys_mod_count&gt;&lt;sys_scope display_value="Telecom Operations"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_scope&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 20:19:18&lt;/sys_updated_on&gt;&lt;ui_id&gt;0d4e487f-5c76-4490-b70b-3253b5e7806b&lt;/ui_id&gt;&lt;updation_source/&gt;&lt;values&gt;H4sIAAAAAAAA/+1UwU4bMRD9lcjnaLVLaAS5VSBONEiFcqHUctaTxMJrb+0xkEb5947t3RBBKK3UHpC6p/Xzm/HM+D3frJmSbMLGEsrj42pcj6rR6KAsD44Oq9l4NKsO5EhANWNDZkQDxLwXOoCndfohIHAHWiBIbgOKBXwNZTmS6/WXVia0KurgHBgs/MpzJTebb4FrWwtU1vyCrBAStXXKOoWr16k9I9FR+DsuwddOtW+csLQOd6kp/sG6O+5RYPA5lDDhvVqYhoI4qmZPhy6YGBPTEZJIKVkOJAqYhTIAbpvSgUfr0gy4sQjdYTRXqXyrxer6/3j/yXjrpdKSCmSTm9sha4UjWSM4Nlk/2/pdX2gxA03UMwVa+j1GwVUb1whNGy+SZ+Nk/LwLvuo2B9fdpnUyFlUNGTwiGAlUzVxoD0PWCENjsG7FJugCAQ6EvDB6tWUslUFKyiL30asfdHw1LtMX2XOgJmvIjO2Sd8LL8PxUoLik/DUG11HrpVU1tZTGI2EugsaTXSwTLtJt5xAUM91HWx0aM83DYdsEvc4JCZ6KgDZ2G+vPzc0vl/bhc1/kmTJpLl2jUed6uxKITs0CxnLWDDQkSTWibZVZkNDtvUrBVEpTLDQtirm2D1GjJKNC1LHugmYrijPCTxN8LZyKTXyiNBS8GTLy2Ykm6T21QjPk30OsJDfWtcDTFNIIeBJFDE5u+EhH3UNX+GbYP8IVlB9eFRscPmlrJ+fTQ+xJ6oLXdDA4bgCT1eKlCqyXybgvX5dppg1OO9rgKtP+0CVvF9675CoJYn8jvVGeY+e7sYNp3ugMUv4tgxy9J2t0bbx7b7zmiNufzpEeo5gIAAA=&lt;/values&gt;&lt;/sys_hub_action_instance_v2&gt;&lt;sys_hub_alias_mapping action="delete_multiple" query="source_id=f6606dfd614913107f445225b7ef4d5c"/&gt;&lt;sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=2708d9fd610913107f445225b7ef4db1"/&gt;&lt;sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=2708d9fd610913107f445225b7ef4db1^sys_idNOT IN13dfd1bd614913107f445225b7ef4dfd"/&gt;&lt;sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE"&gt;&lt;attributes/&gt;&lt;block display_value=""&gt;0fdfd1bd614913107f445225b7ef4dfb&lt;/block&gt;&lt;comment/&gt;&lt;connected_to/&gt;&lt;decision_table/&gt;&lt;display_text/&gt;&lt;flow display_value="Create Network Dispatch Task"&gt;2708d9fd610913107f445225b7ef4db1&lt;/flow&gt;&lt;flow_variables_assigned/&gt;&lt;generation_source/&gt;&lt;logic_definition display_value="If"&gt;af4e1945c3e232002841b63b12d3ae3e&lt;/logic_definition&gt;&lt;order&gt;2&lt;/order&gt;&lt;outputs_assigned/&gt;&lt;parent_ui_id/&gt;&lt;sys_class_name&gt;sys_hub_flow_logic_instance_v2&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-09 19:54:26&lt;/sys_created_on&gt;&lt;sys_id&gt;13dfd1bd614913107f445225b7ef4dfd&lt;/sys_id&gt;&lt;sys_mod_count&gt;4&lt;/sys_mod_count&gt;&lt;sys_scope display_value="Telecom Operations"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_scope&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 19:56:52&lt;/sys_updated_on&gt;&lt;ui_id&gt;e7e2e1cf-fa64-4aed-a801-5c5703ff7925&lt;/ui_id&gt;&lt;updation_source/&gt;&lt;values&gt;H4sIAAAAAAAA/+1VXWvbMBT9K0PPjvFHHOK8lXSFwrqOphTGKOZalhMx2fIkOaln8t935Y8krBlL6R735Ojo3qtzjo/ilsjaVLXRj/JKa74uyeLbs0N4aTH83RKekQWJIcoj34toGMzCwPOC+dRPZ2HqB1kIbDojDimhYFhJZZlxw2WJ0BZEbbG2jeM8m7E4m0R0SifTecgmKc3DSTCP8Rn5sZ+H7gOjUmV6v79dfbz78vgVJ2RcVwKap3cPohsuMsUGeRUoZGuYIov2t61L5QpImcDS5YneMxaYprKQNoqX62H9aWhdjSCStVQCzyHsxbAyY0giB6GZQwooMzBSNWRhVI2AYpDdl6I5VGx4aXAasbUvmv9kdpLn2cqcoS7K+t3DMhlc7eH8GgwglZqaWg2ldCM5Zbp3JGM51MIsT7G+4L7qVHYtBlIxdktRF+Xn3gxyGDC+RERqjSRYZZVa7oOQfLWRu4eR5Q0vO1eGTSEpiMMKDHqX1sbyaQkTrMBBSQFVhY4mlZJb3jUjl8JdC1y4uZA7PNRm3AVqibtoLLg3iF938BMoblXc4RhsxizoRFPFq1FbdzjZO0Q3eilA66NGNDf5UVuGveJBW9LbY1u6QVd48JYNMvbOcLtyD3I/pv75uEF4JlpJBxyv2Ou78ubQX8DiVeg/9Fn+M7+35N//S/4H5KILEEX/8//u/FuaKWhOk+57gOPsX9A/vADPNsD9oQezKdfI7dFit+NXyG40mChOT6GdVN+tqiO2/wVl5E+yzwYAAA==&lt;/values&gt;&lt;workflow_reference/&gt;&lt;/sys_hub_flow_logic_instance_v2&gt;&lt;sys_hub_pill_compound action="delete_multiple" query="attached_to=2708d9fd610913107f445225b7ef4db1"/&gt;&lt;sys_hub_flow_variable action="delete_multiple" query="model=2708d9fd610913107f445225b7ef4db1"/&gt;&lt;sys_documentation action="INSERT_OR_UPDATE"&gt;&lt;element&gt;table_name&lt;/element&gt;&lt;help/&gt;&lt;hint/&gt;&lt;label&gt;Table Name&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1&lt;/name&gt;&lt;plural/&gt;&lt;sys_class_name&gt;sys_documentation&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-09 19:24:58&lt;/sys_created_on&gt;&lt;sys_id&gt;67195d71614913107f445225b7ef4db2&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name/&gt;&lt;sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Telecom Operations"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_scope&gt;&lt;sys_update_name/&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 19:24:58&lt;/sys_updated_on&gt;&lt;url/&gt;&lt;url_target/&gt;&lt;/sys_documentation&gt;&lt;sys_documentation action="INSERT_OR_UPDATE"&gt;&lt;element&gt;current&lt;/element&gt;&lt;help/&gt;&lt;hint/&gt;&lt;label&gt;Record&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1&lt;/name&gt;&lt;plural/&gt;&lt;sys_class_name&gt;sys_documentation&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-09 19:24:58&lt;/sys_created_on&gt;&lt;sys_id&gt;7b195d71614913107f445225b7ef4dbe&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name/&gt;&lt;sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Telecom Operations"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_scope&gt;&lt;sys_update_name/&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 19:24:58&lt;/sys_updated_on&gt;&lt;url/&gt;&lt;url_target/&gt;&lt;/sys_documentation&gt;&lt;sys_documentation action="INSERT_OR_UPDATE"&gt;&lt;element&gt;changed_fields&lt;/element&gt;&lt;help/&gt;&lt;hint/&gt;&lt;label&gt;Changed Fields&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1&lt;/name&gt;&lt;plural/&gt;&lt;sys_class_name&gt;sys_documentation&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-12-09 19:24:59&lt;/sys_created_on&gt;&lt;sys_id&gt;7f195d71614913107f445225b7ef4dca&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name/&gt;&lt;sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Telecom Operations"&gt;7302af5f9cb813107f4487b3bd8e34fb&lt;/sys_scope&gt;&lt;sys_update_name/&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-12-09 19:24:59&lt;/sys_updated_on&gt;&lt;url/&gt;&lt;url_target/&gt;&lt;/sys_documentation&gt;&lt;sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_2708d9fd610913107f445225b7ef4db1"/&gt;&lt;sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_2708d9fd610913107f445225b7ef4db1"/&gt;&lt;sys_flow_trigger_plan action="delete_multiple" query="plan_id=2708d9fd610913107f445225b7ef4db1"/&gt;&lt;sys_flow_subflow_plan action="delete_multiple" query="plan_id=2708d9fd610913107f445225b7ef4db1"/&gt;&lt;/record_update&gt;</payload>
+        <payload_hash>-2044158695</payload_hash>
+        <record_name>Create Network Dispatch Task</record_name>
+        <reverted_from/>
+        <source>84c0c4398dc553107f44e70b43b0615c</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 20:19:28</sys_created_on>
+        <sys_id>c2952579618913107f445225b7ef4d3b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a25c7606390000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 20:19:28</sys_updated_on>
+        <type>Flow</type>
+        <update_guid>46952579028913106ff616aab6b6ca3a</update_guid>
+        <update_guid_history>46952579028913106ff616aab6b6ca3a:-2044158695,2d70edfdb5491310e0a13b905560003d:1333544675,fc602dfdce491310f3e6234be5747791:-1626287791,cc10a9bdb3491310e36241d1f5948acb:1904978014,54ef55bd8b4913109ab1e8ded9993f78:-553589207,5d9f1d7d92491310beb7b165dc1bbf7e:1940532947,56ab99b533491310b3336ca47a68e293:1367171804,0839dd71d649131007b8f2a2a186006f:-1790674240,23085dfd8209131060ff7d092be019e1:837847467</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 03:52:17</sys_created_on>
+        <sys_db_object display_value="" name="sys_hub_flow">sys_hub_flow</sys_db_object>
+        <sys_id>01b22455a3a34a6d814ec75b1fd6cfa9</sys_id>
+        <sys_metadata>2708d9fd610913107f445225b7ef4db1</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Create Network Dispatch Task</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_scope_delete display_value="">0ad30132c5014f8483794fe3408854c4</sys_scope_delete>
+        <sys_update_name>sys_hub_flow_2708d9fd610913107f445225b7ef4db1</sys_update_name>
+        <sys_update_version display_value="sys_hub_flow_2708d9fd610913107f445225b7ef4db1">c2952579618913107f445225b7ef4d3b</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 03:52:17</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

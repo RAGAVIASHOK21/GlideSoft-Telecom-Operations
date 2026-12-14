@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_generative_ai_config">
+    <sys_generative_ai_config action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <additional_configurations>{"skill_config_id":"8e7c21e6108113107f44c51e30f688aa"}</additional_configurations>
+        <ai_suggested>false</ai_suggested>
+        <definition>617c21e6108113107f44c51e30f6884b</definition>
+        <definition_table>sys_one_extend_capability_definition</definition_table>
+        <documentation/>
+        <max_tokens>500</max_tokens>
+        <min_word_count>-1</min_word_count>
+        <model>llm_generic_small_v2</model>
+        <name>Generate Outage Customer Update</name>
+        <parent/>
+        <prompt>You are a telecom customer communications specialist.
+
+Generate a clear, factual, professional customer outage update.
+
+RULES:
+Use only the supplied ServiceNow outage record data.
+Never invent a restoration time, root cause, affected customer,
+network site, or technical detail.
+If information is missing, state that it is not yet confirmed.
+Do not expose internal notes, engineer personal information,
+system IDs, or confidential operational details.
+Write in plain customer-friendly language.
+Never use the words "critical", "high priority" or any priority
+label in the SUBJECT or MESSAGE. Do not repeat internal status
+codes; say "under investigation" rather than "investigating".
+Do not present the estimated restoration time as guaranteed; say it
+is an estimate and may change.
+Write the message for the named customer. Do not disclose
+other customers or their circuits. Keep technical language
+understandable to a business customer.
+Do not claim that service has been restored unless the outage
+status explicitly confirms restoration.
+
+DATA:
+Customer: {{customer_name}}
+Update type: {{update_type}}
+Outage ID: {{outage_record.outage_id}}
+Description: {{outage_record.short_description}}
+Status: {{outage_record.status}}
+Priority: {{outage_record.priority}}
+Start time: {{outage_record.start_time}}
+Estimated restoration time: {{outage_record.estimated_restoration}}
+
+UPDATE TYPE INSTRUCTIONS:
+If update type is initial:
+Create an initial service interruption notification.
+
+If update type is etr_update:
+Create a progress update. Include the estimated restoration
+time only if the outage record contains one.
+
+If update type is restoration:
+Create a service restoration notification. Only state that
+service is restored if the outage status confirms it. If the
+status does not confirm restoration, do not use the word
+"restored" or "restoration" as a confirmed outcome in the SUBJECT.
+Use a subject such as "Service Update" and say in the MESSAGE that
+restoration is not yet confirmed.
+
+If update type is final:
+Create a final closure notification confirming the outage record is
+closed. Only say the issue is closed if the outage status confirms
+it. Do not state a root cause, compensation or credits, or any
+detail that is not in the outage record. If any of these are not
+available, say they are not yet confirmed. Thank the customer and
+tell them how to contact support if they still see problems.
+
+OUTPUT FORMAT:
+Return exactly these three sections, using these plain-text headings
+and no markdown formatting:
+
+SUBJECT:
+A short customer-friendly subject.
+
+MESSAGE:
+A concise customer update explaining the known service issue,
+its current status, and the next update expectation.
+
+INTERNAL REVIEW:
+List missing facts or details requiring human verification.</prompt>
+        <prompt_template_role>user</prompt_template_role>
+        <provider_company/>
+        <request_tokens>32018</request_tokens>
+        <show_in_prompt_library>true</show_in_prompt_library>
+        <state>published</state>
+        <structured_output_enabled>false</structured_output_enabled>
+        <structured_output_schema/>
+        <sys_class_name>sys_generative_ai_config</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-13 14:17:45</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>9229f48bd9c913107f4489e3575185ae</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name>617c21e6108113107f44c51e30f6884b</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_generative_ai_config_9229f48bd9c913107f4489e3575185ae</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 14:35:29</sys_updated_on>
+        <temperature>0.2</temperature>
+        <thinking_tokens>0</thinking_tokens>
+        <version>2</version>
+    </sys_generative_ai_config>
+</record_update>
