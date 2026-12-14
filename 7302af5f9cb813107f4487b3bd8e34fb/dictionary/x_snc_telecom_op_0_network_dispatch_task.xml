@@ -3,7 +3,7 @@
         <element label="Dispatch Task ID" max_length="40" name="dispatch_task_id" type="string"/>
         <element label="Assignment Time" max_length="40" name="assignment_time" type="glide_date_time"/>
         <element label="Task Description" max_length="40" name="task_description" type="string"/>
-        <element label="Assigned Engineer" max_length="40" name="assigned_engineer" reference="sys_user" type="string"/>
+        <element display="true" label="Assigned Engineer" max_length="40" name="assigned_engineer" reference="sys_user" type="reference"/>
         <element choice="3" label="Priority" max_length="40" name="priority" type="choice">
             <choice>
                 <element inactive_on_update="false" label="Critical" value="1"/>
@@ -21,8 +21,8 @@
                 <element inactive_on_update="false" label="In Progress" value="in_progress"/>
             </choice>
         </element>
-        <element label="Related Outage" max_length="40" name="related_outage" reference="x_snc_telecom_op_0_network_outage" type="string"/>
-        <element label="Location" max_length="40" name="location" reference="x_snc_telecom_op_0_network_site" type="string"/>
+        <element label="Related Outage" max_length="40" name="related_outage" reference="x_snc_telecom_op_0_network_outage" type="reference"/>
+        <element label="Location" max_length="40" name="location" reference="x_snc_telecom_op_0_network_site" type="reference"/>
         <element label="Restoration Notes" max_length="4000" name="restoration_notes" type="journal_input"/>
     </element>
 </database>
