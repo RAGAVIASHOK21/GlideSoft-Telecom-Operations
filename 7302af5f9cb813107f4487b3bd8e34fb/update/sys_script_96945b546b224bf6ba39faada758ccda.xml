@@ -16,7 +16,7 @@
         <condition/>
         <description>Create one dispatch task after a qualifying unplanned critical/high outage is inserted.</description>
         <execute_function>false</execute_function>
-        <filter_condition/>
+        <filter_condition table="x_snc_telecom_op_0_network_outage">detection_source=manual^EQ<item endquery="false" field="detection_source" goto="false" newquery="false" operator="=" or="false" value="manual"/><item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/></filter_condition>
         <is_rest>false</is_rest>
         <message/>
         <name>Create Field Dispatch Task</name>

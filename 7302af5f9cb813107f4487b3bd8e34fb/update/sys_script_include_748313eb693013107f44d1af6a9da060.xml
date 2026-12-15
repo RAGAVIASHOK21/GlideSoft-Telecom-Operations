@@ -298,6 +298,14 @@ TelecomAlarmCorrelation.prototype = {
             linkAlarm.update();
         }
 
+        // 12. Create dispatch only after incident creation, customer impacts
+        // (and their synchronous SLA Business Rules), and alarm linking.
+        var dispatchResult = new TelecomDispatchUtil().createForOutage(outage);
+        if (!dispatchResult || !dispatchResult.success) {
+            gs.error('[TelecomCorrelation] Dispatch creation failed: ' +
+                (dispatchResult ? dispatchResult.message : 'No result returned.'));
+        }
+
         gs.info(
             '[TelecomCorrelation] Completed. Outage: ' +
             outage.getValue('outage_id') +
