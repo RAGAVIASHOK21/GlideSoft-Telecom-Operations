@@ -276,6 +276,20 @@ TelecomAlarmCorrelation.prototype = {
         // TelcoImpactUtil must use impact_detected_at.
 
         var impactResult = new TelcoImpactUtil().createForOutage(outageSysId);
+        if (!impactResult) {
+            gs.error('[TelecomCorrelation] Customer-impact processing returned no result for outage: ' + outageSysId);
+        } else if (impactResult.failed > 0) {
+            gs.error(
+                '[TelecomCorrelation] Customer-impact processing had ' +
+                impactResult.failed + ' failed insert(s) for outage: ' + outageSysId
+            );
+        }
+        if (impactResult && impactResult.skipped > 0) {
+            gs.warn(
+                '[TelecomCorrelation] Customer-impact processing skipped ' +
+                impactResult.skipped + ' circuit(s) for outage: ' + outageSysId
+            );
+        }
 
         // 11. Link eligible alarms without reassigning existing records.
 
