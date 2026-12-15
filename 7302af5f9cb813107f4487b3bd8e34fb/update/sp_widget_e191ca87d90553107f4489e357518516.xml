@@ -399,6 +399,13 @@ api.controller = function() {
         });
     };
 
+    c.openOutages = function() {
+        c.activeView = 'alarms';
+        c.pageTitle = 'Alarm & Outage';
+        c.pageDescription = c.descriptions.alarms;
+        return c.loadAlarmTab('outages');
+    };
+
     c.setView = function(view) {
         var item = null;
 
@@ -2954,7 +2961,7 @@ case 'chat':
               <p>Current incidents requiring operational attention</p>
             </div>
             <button class="tops-text-button"
-                    ng-click="c.setView('outages')">
+                    ng-click="c.openOutages()">
               View all <i class="fa fa-arrow-right"></i>
             </button>
           </div>

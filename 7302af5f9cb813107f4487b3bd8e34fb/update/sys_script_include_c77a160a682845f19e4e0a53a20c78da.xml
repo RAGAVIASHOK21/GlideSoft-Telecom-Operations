@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_snc_telecom_op_0.TelecomDispatchUtil</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>Creates one field dispatch task for each qualifying unplanned critical or high-priority outage. Reuses an existing task and can backfill qualifying outages.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>TelecomDispatchUtil</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[
+var TelecomDispatchUtil = Class.create();
+
+TelecomDispatchUtil.prototype = {
+    initialize: function() {
+        this.OUTAGE_TABLE = 'x_snc_telecom_op_0_network_outage';
+        this.DISPATCH_TABLE = 'x_snc_telecom_op_0_network_dispatch_task';
+    },
+
+    createForOutage: function(outage) {
+        if (!outage || !outage.isValidRecord()) {
+            return { success: false, message: 'A valid outage record is required.' };
+        }
+
+        var outageId = outage.getUniqueValue();
+        var outageType = outage.getValue('outage_type');
+        var priority = outage.getValue('priority');
+
+        // Field dispatch is reserved for unplanned critical/high outages.
+        if (outageType !== 'unplanned' ||
+            (priority !== 'critical' && priority !== 'high')) {
+            return {
+                success: true,
+                created: false,
+                skipped: true,
+                message: 'Outage does not meet field-dispatch criteria.'
+            };
+        }
+
+        var existing = new GlideRecord(this.DISPATCH_TABLE);
+        existing.addQuery('related_outage', outageId);
+        existing.setLimit(1);
+        existing.query();
+
+        if (existing.next()) {
+            return {
+                success: true,
+                created: false,
+                existing: true,
+                sys_id: existing.getUniqueValue(),
+                message: 'A dispatch task already exists for this outage.'
+            };
+        }
+
+        var task = new GlideRecord(this.DISPATCH_TABLE);
+        task.initialize();
+        task.setValue(
+            'dispatch_task_id',
+            'DSP-' + gs.generateGUID().substring(0, 8).toUpperCase()
+        );
+        task.setValue('related_outage', outageId);
+        task.setValue('location', outage.getValue('site'));
+        task.setValue('priority', this._mapPriority(priority));
+        task.setValue(
+            'task_description',
+            outage.getValue('short_description') || 'Field response for ' + outage.getValue('outage_id')
+        );
+        task.setValue('work_status', 'new');
+        task.setValue('assignment_time', new GlideDateTime());
+
+        // Reuse an explicitly assigned outage owner only when that ID is
+        // also a valid active sys_user. The outage field references imp_user,
+        // so never copy its value blindly into the sys_user reference.
+        var outageAssignee = outage.getValue('assigned_to');
+        if (outageAssignee) {
+            var user = new GlideRecord('sys_user');
+            if (user.get(outageAssignee) && user.getValue('active') === '1') {
+                task.setValue('assigned_engineer', outageAssignee);
+            } else {
+                gs.warn(
+                    '[TelecomDispatchUtil] Outage assignee is not an active sys_user; ' +
+                    'dispatch task left unassigned. Outage: ' + outageId
+                );
+            }
+        }
+
+        var taskId = task.insert();
+        if (!taskId) {
+            gs.error('[TelecomDispatchUtil] Dispatch task creation failed for outage: ' + outageId);
+            return { success: false, message: 'Dispatch task insertion failed.' };
+        }
+
+        gs.info(
+            '[TelecomDispatchUtil] Created dispatch task ' +
+            task.getValue('dispatch_task_id') + ' for outage ' + outageId
+        );
+
+        return {
+            success: true,
+            created: true,
+            sys_id: taskId,
+            message: 'Dispatch task created.'
+        };
+    },
+
+    backfillMissing: function(maxRecords) {
+        var limit = parseInt(maxRecords, 10);
+        if (isNaN(limit) || limit < 1) limit = 500;
+
+        var outages = new GlideRecord(this.OUTAGE_TABLE);
+        outages.addQuery('outage_type', 'unplanned');
+        outages.addQuery('priority', 'IN', 'critical,high');
+        outages.orderBy('sys_created_on');
+        outages.setLimit(limit);
+        outages.query();
+
+        var created = 0;
+        var existing = 0;
+        var failed = 0;
+        var skipped = 0;
+
+        while (outages.next()) {
+            var result = this.createForOutage(outages);
+            if (result.created) {
+                created++;
+            } else if (result.existing) {
+                existing++;
+            } else if (result.skipped) {
+                skipped++;
+            } else if (!result.success) {
+                failed++;
+            }
+        }
+
+        return {
+            success: failed === 0,
+            created: created,
+            existing: existing,
+            skipped: skipped,
+            failed: failed,
+            message: 'Dispatch backfill complete. Created: ' + created +
+                ', existing: ' + existing +
+                ', skipped: ' + skipped +
+                ', failed: ' + failed
+        };
+    },
+
+    _mapPriority: function(priority) {
+        var map = {
+            critical: '1',
+            high: '2',
+            medium: '3',
+            low: '4'
+        };
+        return map[priority] || '3';
+    },
+
+    type: 'TelecomDispatchUtil'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-15 00:00:00</sys_created_on>
+        <sys_id>c77a160a682845f19e4e0a53a20c78da</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>TelecomDispatchUtil</sys_name>
+        <sys_package display_value="Telecom Operations" source="x_snc_telecom_op_0">7302af5f9cb813107f4487b3bd8e34fb</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Telecom Operations">7302af5f9cb813107f4487b3bd8e34fb</sys_scope>
+        <sys_update_name>sys_script_include_c77a160a682845f19e4e0a53a20c78da</sys_update_name>
+    </sys_script_include>
+</record_update>

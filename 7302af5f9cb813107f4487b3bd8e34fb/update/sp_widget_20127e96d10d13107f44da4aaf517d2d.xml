@@ -416,7 +416,7 @@ api.controller = function($scope, spUtil) {
             circuit: 'circuit',
             customer: 'customer',
             status: 'impact_status',
-            detected: 'detected_at'
+            detected: 'impact_detected_at'
         },
 
         dispatch: {

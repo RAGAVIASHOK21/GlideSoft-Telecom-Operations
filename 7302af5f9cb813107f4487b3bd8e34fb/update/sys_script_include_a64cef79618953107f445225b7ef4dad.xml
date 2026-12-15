@@ -61,8 +61,8 @@ TelecomSLAUtil.prototype = {
 
         var start = new GlideDateTime();
 
-        if (impact.getValue('detected_at'))
-            start.setValue(impact.getValue('detected_at'));
+        if (impact.getValue('impact_detected_at'))
+            start.setValue(impact.getValue('impact_detected_at'));
 
         var responseDue = new GlideDateTime(start);
         responseDue.addSeconds(responseHours * 3600);
